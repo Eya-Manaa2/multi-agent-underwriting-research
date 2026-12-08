@@ -123,12 +123,14 @@ class LangGraphOrchestrator:
         workflow.add_node("explanation", self._guard("explanation", self.explanation_node))
 
         # Define edges (sequential flow)
+        # The pieces are read first: every later agent works on the facts the
+        # documents establish (verified application, documented claims).
         workflow.set_entry_point("intake")
-        workflow.add_edge("intake", "customer")
+        workflow.add_edge("intake", "document")
+        workflow.add_edge("document", "customer")
         workflow.add_edge("customer", "risk")
         workflow.add_edge("risk", "uncertainty")
-        workflow.add_edge("uncertainty", "document")
-        workflow.add_edge("document", "external")
+        workflow.add_edge("uncertainty", "external")
         workflow.add_edge("external", "claims")
         workflow.add_edge("claims", "decision")
         workflow.add_edge("decision", "fairness")
@@ -158,21 +160,18 @@ class LangGraphOrchestrator:
         # Entry point
         workflow.set_entry_point("intake")
 
-        # After intake, customer runs in parallel with other agents
-        workflow.add_edge("intake", "customer")
+        # Documents first (they establish the verified facts), then the
+        # specialists run in parallel on those facts.
         workflow.add_edge("intake", "document")
-        workflow.add_edge("intake", "external")
-        workflow.add_edge("intake", "claims")
-
-        # All must complete before risk (which needs customer data)
-        workflow.add_edge("customer", "risk")
+        workflow.add_edge("document", "customer")
         workflow.add_edge("document", "risk")
-        workflow.add_edge("external", "risk")
-        workflow.add_edge("claims", "risk")
+        workflow.add_edge("document", "external")
+        workflow.add_edge("document", "claims")
 
-        # Final decision (uncertainty qualifies the model estimate first)
+        # Fan-in: a list of sources makes LangGraph wait for ALL of them, so the
+        # decision runs once, after every specialist (uncertainty one step later).
         workflow.add_edge("risk", "uncertainty")
-        workflow.add_edge("uncertainty", "decision")
+        workflow.add_edge(["customer", "external", "claims", "uncertainty"], "decision")
         workflow.add_edge("decision", "fairness")
         workflow.add_edge("fairness", "compliance")
         workflow.add_edge("compliance", "explanation")
@@ -189,9 +188,19 @@ class LangGraphOrchestrator:
             "messages": [f"Intake: {result['status']}"],
         }
 
+    @staticmethod
+    def _working_application(state):
+        """The application with document-verified values when the pieces gave any."""
+        verified = (state.get("document_result") or {}).get("verified_application")
+        return verified or state["application"]
+
     def customer_node(self, state: AgentState):
         """Customer agent node"""
-        result = self.customer_agent.process(state["application"], state.get("intake_result", {}))
+        result = self.customer_agent.process(
+            self._working_application(state),
+            state.get("intake_result", {}),
+            document_result=state.get("document_result", {}),
+        )
         return {
             "customer_result": result,
             "messages": [f"Customer: Bonus-malus band {result['bonus_malus_band']}"],
@@ -200,7 +209,7 @@ class LangGraphOrchestrator:
     def risk_node(self, state: AgentState):
         """Risk agent node"""
         result = self.risk_agent.process(
-            state["application"],
+            self._working_application(state),
             state.get("intake_result", {}),
             state.get("customer_result", {})
         )
@@ -288,7 +297,11 @@ class LangGraphOrchestrator:
 
     def claims_node(self, state: AgentState):
         """Claims agent node"""
-        result = self.claims_agent.process(state["application"])
+        result = self.claims_agent.process(
+            state["application"],
+            document_result=state.get("document_result", {}),
+            document_bundle=state.get("document_bundle"),
+        )
         return {
             "claims_result": result,
             "messages": [f"Claims: Severity {result['severity_assessment']}"],

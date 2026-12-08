@@ -1,0 +1,794 @@
+{
+  "generated_at_utc": "2026-12-07T09:25:01+00:00",
+  "python": "3.12.10",
+  "platform": "Windows-11-10.0.26300-SP0",
+  "arguments": {
+    "only": "benchmark,scenarios,fairness,uncertainty,explainability",
+    "sample_size": 2000,
+    "n_boot": 1000,
+    "per_scenario": 30,
+    "replicas": 5,
+    "with_llm": false,
+    "llm_sample": 200,
+    "collab_sample": 50,
+    "llm_rpm": 0
+  },
+  "experiment": "uncertainty_ensemble",
+  "replicas": 5,
+  "eval_size": 30000,
+  "shipped_model": {
+    "roc_auc": 0.6493341952061278,
+    "brier": 0.04582948397651446,
+    "probability_ece": 0.003917145534500015
+  },
+  "ensemble_mean": {
+    "roc_auc": 0.6516686552847587,
+    "brier": 0.045797929939409225
+  },
+  "entropy_vs_probability_correlation": 0.9639648086617627,
+  "ensemble_std_vs_probability_correlation": 0.7162259085087422,
+  "agent_threshold": {
+    "escalation_rate_entropy_ge_0_5": 0.05223333333333333,
+    "claim_rate_escalated": 0.15698787492022973,
+    "claim_rate_kept": 0.043365103928533745
+  },
+  "ensemble_std_quantiles": {
+    "0.5": 0.005708774551749229,
+    "0.9": 0.017075708135962486,
+    "0.99": 0.050329726189374924
+  },
+  "risk_coverage": {
+    "entropy": {
+      "points": [
+        {
+          "coverage": 1.0,
+          "escalation_rate": 0.0,
+          "loss": 0.04582948397651445,
+          "retained_claim_rate": 0.0493,
+          "brier_skill": 0.02218982070615938,
+          "auc": 0.6493341952061278
+        },
+        {
+          "coverage": 0.95,
+          "escalation_rate": 0.050000000000000044,
+          "loss": 0.041359990632215675,
+          "retained_claim_rate": 0.04354385964912281,
+          "brier_skill": 0.006910361639508422,
+          "auc": 0.6124402976089424
+        },
+        {
+          "coverage": 0.9,
+          "escalation_rate": 0.09999999999999998,
+          "loss": 0.039229746345610675,
+          "retained_claim_rate": 0.04111111111111111,
+          "brier_skill": 0.004851256147798577,
+          "auc": 0.5996740367250217
+        },
+        {
+          "coverage": 0.85,
+          "escalation_rate": 0.15000000000000002,
+          "loss": 0.03760550037544006,
+          "retained_claim_rate": 0.03929411764705883,
+          "brier_skill": 0.0038301786854123554,
+          "auc": 0.5912395349720185
+        },
+        {
+          "coverage": 0.8,
+          "escalation_rate": 0.19999999999999996,
+          "loss": 0.03610372764641319,
+          "retained_claim_rate": 0.037625,
+          "brier_skill": 0.002917249308192482,
+          "auc": 0.5827382816300133
+        },
+        {
+          "coverage": 0.75,
+          "escalation_rate": 0.25,
+          "loss": 0.03498800725851243,
+          "retained_claim_rate": 0.0364,
+          "brier_skill": 0.0024813297857272376,
+          "auc": 0.5781402767704138
+        },
+        {
+          "coverage": 0.7,
+          "escalation_rate": 0.30000000000000004,
+          "loss": 0.03430572589179231,
+          "retained_claim_rate": 0.035666666666666666,
+          "brier_skill": 0.0025826664228808527,
+          "auc": 0.5801266205252256
+        },
+        {
+          "coverage": 0.65,
+          "escalation_rate": 0.35,
+          "loss": 0.03282969317265829,
+          "retained_claim_rate": 0.03405128205128205,
+          "brier_skill": 0.001887980710537307,
+          "auc": 0.5706486489598231
+        },
+        {
+          "coverage": 0.6,
+          "escalation_rate": 0.4,
+          "loss": 0.03195876857408629,
+          "retained_claim_rate": 0.03311111111111111,
+          "brier_skill": 0.001749094746024027,
+          "auc": 0.5691250295002769
+        },
+        {
+          "coverage": 0.55,
+          "escalation_rate": 0.44999999999999996,
+          "loss": 0.030544983470586366,
+          "retained_claim_rate": 0.031575757575757576,
+          "brier_skill": 0.0011035657684662636,
+          "auc": 0.5580242734616054
+        },
+        {
+          "coverage": 0.5,
+          "escalation_rate": 0.5,
+          "loss": 0.029514813109852715,
+          "retained_claim_rate": 0.030466666666666666,
+          "brier_skill": 0.0008001699454525113,
+          "auc": 0.5520276322340555
+        },
+        {
+          "coverage": 0.45,
+          "escalation_rate": 0.55,
+          "loss": 0.02811888055531242,
+          "retained_claim_rate": 0.028962962962962965,
+          "brier_skill": 0.00018593242968545365,
+          "auc": 0.5382993741829035
+        },
+        {
+          "coverage": 0.4,
+          "escalation_rate": 0.6,
+          "loss": 0.02668018909061729,
+          "retained_claim_rate": 0.027416666666666666,
+          "brier_skill": -0.0005698870811658985,
+          "auc": 0.5181515298225748
+        },
+        {
+          "coverage": 0.35,
+          "escalation_rate": 0.65,
+          "loss": 0.02606431034083209,
+          "retained_claim_rate": 0.02676190476190476,
+          "brier_skill": -0.0007143260379669503,
+          "auc": 0.5085497706978732
+        },
+        {
+          "coverage": 0.3,
+          "escalation_rate": 0.7,
+          "loss": 0.026692567283535838,
+          "retained_claim_rate": 0.027444444444444445,
+          "brier_skill": -4.946827549368038e-05,
+          "auc": 0.5255849816211076
+        },
+        {
+          "coverage": 0.25,
+          "escalation_rate": 0.75,
+          "loss": 0.02658371030174396,
+          "retained_claim_rate": 0.027333333333333334,
+          "brier_skill": 9.448203875173089e-05,
+          "auc": 0.5346247847673816
+        },
+        {
+          "coverage": 0.2,
+          "escalation_rate": 0.8,
+          "loss": 0.025953223527585615,
+          "retained_claim_rate": 0.02666666666666667,
+          "brier_skill": 8.984696802005754e-05,
+          "auc": 0.542322345890411
+        },
+        {
+          "coverage": 0.15,
+          "escalation_rate": 0.85,
+          "loss": 0.02427494609319579,
+          "retained_claim_rate": 0.024888888888888887,
+          "brier_skill": -0.00022719915356561593,
+          "auc": 0.5281683406042453
+        },
+        {
+          "coverage": 0.1,
+          "escalation_rate": 0.9,
+          "loss": 0.02185172678891509,
+          "retained_claim_rate": 0.022333333333333334,
+          "brier_skill": -0.0007864246797169017,
+          "auc": 0.48783783096111666
+        },
+        {
+          "coverage": 0.05,
+          "escalation_rate": 0.95,
+          "loss": 0.022172651014582167,
+          "retained_claim_rate": 0.02266666666666667,
+          "brier_skill": -0.0008920789424979869,
+          "auc": 0.5449101195730679
+        }
+      ],
+      "aurc": 0.029433078897722717,
+      "mean_brier_skill": 0.002421727556610481,
+      "coverage_grid": [
+        1.0,
+        0.95,
+        0.9,
+        0.85,
+        0.8,
+        0.75,
+        0.7,
+        0.65,
+        0.6,
+        0.55,
+        0.5,
+        0.45,
+        0.4,
+        0.35,
+        0.3,
+        0.25,
+        0.2,
+        0.15,
+        0.1,
+        0.05
+      ]
+    },
+    "ensemble_std": {
+      "points": [
+        {
+          "coverage": 1.0,
+          "escalation_rate": 0.0,
+          "loss": 0.04582948397651445,
+          "retained_claim_rate": 0.0493,
+          "brier_skill": 0.02218982070615938,
+          "auc": 0.6493341952061278
+        },
+        {
+          "coverage": 0.95,
+          "escalation_rate": 0.050000000000000044,
+          "loss": 0.04204152562185534,
+          "retained_claim_rate": 0.04431578947368421,
+          "brier_skill": 0.007328470579192947,
+          "auc": 0.6193583573367362
+        },
+        {
+          "coverage": 0.9,
+          "escalation_rate": 0.09999999999999998,
+          "loss": 0.04054871936605079,
+          "retained_claim_rate": 0.04259259259259259,
+          "brier_skill": 0.005633961219374983,
+          "auc": 0.609933075435203
+        },
+        {
+          "coverage": 0.85,
+          "escalation_rate": 0.15000000000000002,
+          "loss": 0.03924118219842982,
+          "retained_claim_rate": 0.04109803921568628,
+          "brier_skill": 0.004258119485652578,
+          "auc": 0.603022684730202
+        },
+        {
+          "coverage": 0.8,
+          "escalation_rate": 0.19999999999999996,
+          "loss": 0.038657145205776705,
+          "retained_claim_rate": 0.04045833333333333,
+          "brier_skill": 0.004232489088450975,
+          "auc": 0.6031666784355856
+        },
+        {
+          "coverage": 0.75,
+          "escalation_rate": 0.25,
+          "loss": 0.03768946484504406,
+          "retained_claim_rate": 0.03942222222222222,
+          "brier_skill": 0.004717578176671733,
+          "auc": 0.6031405896833042
+        },
+        {
+          "coverage": 0.7,
+          "escalation_rate": 0.30000000000000004,
+          "loss": 0.037073504547750845,
+          "retained_claim_rate": 0.03876190476190476,
+          "brier_skill": 0.004989743690915205,
+          "auc": 0.603803059069085
+        },
+        {
+          "coverage": 0.65,
+          "escalation_rate": 0.35,
+          "loss": 0.03675983346869894,
+          "retained_claim_rate": 0.03841025641025641,
+          "brier_skill": 0.004740099559779831,
+          "auc": 0.6000102602449543
+        },
+        {
+          "coverage": 0.6,
+          "escalation_rate": 0.4,
+          "loss": 0.03638632880244045,
+          "retained_claim_rate": 0.038,
+          "brier_skill": 0.004641404900961543,
+          "auc": 0.5976376173744595
+        },
+        {
+          "coverage": 0.55,
+          "escalation_rate": 0.44999999999999996,
+          "loss": 0.036203420846248294,
+          "retained_claim_rate": 0.03781818181818182,
+          "brier_skill": 0.005071624259576524,
+          "auc": 0.6000246400792036
+        },
+        {
+          "coverage": 0.5,
+          "escalation_rate": 0.5,
+          "loss": 0.03570376643708269,
+          "retained_claim_rate": 0.03726666666666666,
+          "brier_skill": 0.004852457040533942,
+          "auc": 0.5966326000595353
+        },
+        {
+          "coverage": 0.45,
+          "escalation_rate": 0.55,
+          "loss": 0.03594807315321437,
+          "retained_claim_rate": 0.03755555555555556,
+          "brier_skill": 0.005451982538721145,
+          "auc": 0.5958738061201517
+        },
+        {
+          "coverage": 0.4,
+          "escalation_rate": 0.6,
+          "loss": 0.0363849716217934,
+          "retained_claim_rate": 0.038,
+          "brier_skill": 0.0046785309718404555,
+          "auc": 0.5928038678861047
+        },
+        {
+          "coverage": 0.35,
+          "escalation_rate": 0.65,
+          "loss": 0.035444568566642215,
+          "retained_claim_rate": 0.03695238095238095,
+          "brier_skill": 0.0039996155246027065,
+          "auc": 0.5899668557516637
+        },
+        {
+          "coverage": 0.3,
+          "escalation_rate": 0.7,
+          "loss": 0.03481217218266943,
+          "retained_claim_rate": 0.036222222222222225,
+          "brier_skill": 0.002807223478591414,
+          "auc": 0.580499723452501
+        },
+        {
+          "coverage": 0.25,
+          "escalation_rate": 0.75,
+          "loss": 0.03486360549326109,
+          "retained_claim_rate": 0.03626666666666667,
+          "brier_skill": 0.0025117755929064955,
+          "auc": 0.5784924944659656
+        },
+        {
+          "coverage": 0.2,
+          "escalation_rate": 0.8,
+          "loss": 0.034808284040063205,
+          "retained_claim_rate": 0.036166666666666666,
+          "brier_skill": 0.0014445443204536002,
+          "auc": 0.5684634209119213
+        },
+        {
+          "coverage": 0.15,
+          "escalation_rate": 0.85,
+          "loss": 0.03591004798252575,
+          "retained_claim_rate": 0.037333333333333336,
+          "brier_skill": 0.0008210333314833118,
+          "auc": 0.561398699599877
+        },
+        {
+          "coverage": 0.1,
+          "escalation_rate": 0.9,
+          "loss": 0.035889276865967615,
+          "retained_claim_rate": 0.037333333333333336,
+          "brier_skill": 0.0013989791696289444,
+          "auc": 0.571368285021765
+        },
+        {
+          "coverage": 0.05,
+          "escalation_rate": 0.95,
+          "loss": 0.03582540612842541,
+          "retained_claim_rate": 0.037333333333333336,
+          "brier_skill": 0.0031761502157057198,
+          "auc": 0.6140247823506134
+        }
+      ],
+      "aurc": 0.03525966681489925,
+      "mean_brier_skill": 0.004947280192560172,
+      "coverage_grid": [
+        1.0,
+        0.95,
+        0.9,
+        0.85,
+        0.8,
+        0.75,
+        0.7,
+        0.65,
+        0.6,
+        0.55,
+        0.5,
+        0.45,
+        0.4,
+        0.35,
+        0.3,
+        0.25,
+        0.2,
+        0.15,
+        0.1,
+        0.05
+      ]
+    },
+    "relative_ensemble_std": {
+      "points": [
+        {
+          "coverage": 1.0,
+          "escalation_rate": 0.0,
+          "loss": 0.04582948397651445,
+          "retained_claim_rate": 0.0493,
+          "brier_skill": 0.02218982070615938,
+          "auc": 0.6493341952061278
+        },
+        {
+          "coverage": 0.95,
+          "escalation_rate": 0.050000000000000044,
+          "loss": 0.0457839143156229,
+          "retained_claim_rate": 0.0491578947368421,
+          "brier_skill": 0.020484664252732432,
+          "auc": 0.6457523539866868
+        },
+        {
+          "coverage": 0.9,
+          "escalation_rate": 0.09999999999999998,
+          "loss": 0.04570291512910326,
+          "retained_claim_rate": 0.049074074074074076,
+          "brier_skill": 0.0206338261912139,
+          "auc": 0.6432454005989234
+        },
+        {
+          "coverage": 0.85,
+          "escalation_rate": 0.15000000000000002,
+          "loss": 0.04546223007036296,
+          "retained_claim_rate": 0.048705882352941175,
+          "brier_skill": 0.018806847350007927,
+          "auc": 0.6398517998079953
+        },
+        {
+          "coverage": 0.8,
+          "escalation_rate": 0.19999999999999996,
+          "loss": 0.04521734167114557,
+          "retained_claim_rate": 0.048375,
+          "brier_skill": 0.017758666257562172,
+          "auc": 0.638941885035114
+        },
+        {
+          "coverage": 0.75,
+          "escalation_rate": 0.25,
+          "loss": 0.04516286308116516,
+          "retained_claim_rate": 0.048266666666666666,
+          "brier_skill": 0.016852048442179135,
+          "auc": 0.6347937684181413
+        },
+        {
+          "coverage": 0.7,
+          "escalation_rate": 0.30000000000000004,
+          "loss": 0.045402222939193215,
+          "retained_claim_rate": 0.048523809523809525,
+          "brier_skill": 0.016613362862324288,
+          "auc": 0.6324424788436159
+        },
+        {
+          "coverage": 0.65,
+          "escalation_rate": 0.35,
+          "loss": 0.045518929553616,
+          "retained_claim_rate": 0.04856410256410256,
+          "brier_skill": 0.014861845734083556,
+          "auc": 0.6312024781767647
+        },
+        {
+          "coverage": 0.6,
+          "escalation_rate": 0.4,
+          "loss": 0.04609001126401788,
+          "retained_claim_rate": 0.049166666666666664,
+          "brier_skill": 0.014102761179076495,
+          "auc": 0.6254781298329183
+        },
+        {
+          "coverage": 0.55,
+          "escalation_rate": 0.44999999999999996,
+          "loss": 0.04535688377610936,
+          "retained_claim_rate": 0.048363636363636366,
+          "brier_skill": 0.0145077053825996,
+          "auc": 0.622947278717747
+        },
+        {
+          "coverage": 0.5,
+          "escalation_rate": 0.5,
+          "loss": 0.045773634783673446,
+          "retained_claim_rate": 0.048666666666666664,
+          "brier_skill": 0.011330617318973002,
+          "auc": 0.6173662055658484
+        },
+        {
+          "coverage": 0.45,
+          "escalation_rate": 0.55,
+          "loss": 0.045167943103518585,
+          "retained_claim_rate": 0.047851851851851854,
+          "brier_skill": 0.008649940121003952,
+          "auc": 0.6139342489429993
+        },
+        {
+          "coverage": 0.4,
+          "escalation_rate": 0.6,
+          "loss": 0.04549427058020539,
+          "retained_claim_rate": 0.04808333333333333,
+          "brier_skill": 0.00605304304117249,
+          "auc": 0.6076327352565312
+        },
+        {
+          "coverage": 0.35,
+          "escalation_rate": 0.65,
+          "loss": 0.046389420893591965,
+          "retained_claim_rate": 0.04914285714285714,
+          "brier_skill": 0.007242274942521609,
+          "auc": 0.6078351331122043
+        },
+        {
+          "coverage": 0.3,
+          "escalation_rate": 0.7,
+          "loss": 0.04642669717722234,
+          "retained_claim_rate": 0.04911111111111111,
+          "brier_skill": 0.0058354884384833605,
+          "auc": 0.6086730259004567
+        },
+        {
+          "coverage": 0.25,
+          "escalation_rate": 0.75,
+          "loss": 0.04695630228622962,
+          "retained_claim_rate": 0.0496,
+          "brier_skill": 0.003893473413791426,
+          "auc": 0.5968522591506463
+        },
+        {
+          "coverage": 0.2,
+          "escalation_rate": 0.8,
+          "loss": 0.04875724458178649,
+          "retained_claim_rate": 0.051666666666666666,
+          "brier_skill": 0.004897780517992167,
+          "auc": 0.5975248029933671
+        },
+        {
+          "coverage": 0.15,
+          "escalation_rate": 0.85,
+          "loss": 0.04632993691971018,
+          "retained_claim_rate": 0.04888888888888889,
+          "brier_skill": 0.003630817094168459,
+          "auc": 0.6071346644010195
+        },
+        {
+          "coverage": 0.1,
+          "escalation_rate": 0.9,
+          "loss": 0.046601198235051586,
+          "retained_claim_rate": 0.049,
+          "brier_skill": -4.717343830518139e-05,
+          "auc": 0.5987694061150572
+        },
+        {
+          "coverage": 0.05,
+          "escalation_rate": 0.95,
+          "loss": 0.0476607664374548,
+          "retained_claim_rate": 0.05,
+          "brier_skill": -0.0033845565779957454,
+          "auc": 0.5796444444444444
+        }
+      ],
+      "aurc": 0.04371695427841553,
+      "mean_brier_skill": 0.011245662661487221,
+      "coverage_grid": [
+        1.0,
+        0.95,
+        0.9,
+        0.85,
+        0.8,
+        0.75,
+        0.7,
+        0.65,
+        0.6,
+        0.55,
+        0.5,
+        0.45,
+        0.4,
+        0.35,
+        0.3,
+        0.25,
+        0.2,
+        0.15,
+        0.1,
+        0.05
+      ]
+    },
+    "random": {
+      "points": [
+        {
+          "coverage": 1.0,
+          "escalation_rate": 0.0,
+          "loss": 0.04582948397651445,
+          "retained_claim_rate": 0.0493,
+          "brier_skill": 0.02218982070615938,
+          "auc": 0.6493341952061278
+        },
+        {
+          "coverage": 0.95,
+          "escalation_rate": 0.050000000000000044,
+          "loss": 0.04602816739469737,
+          "retained_claim_rate": 0.04954385964912281,
+          "brier_skill": 0.02253376032771437,
+          "auc": 0.650142348974029
+        },
+        {
+          "coverage": 0.9,
+          "escalation_rate": 0.09999999999999998,
+          "loss": 0.046002046182364545,
+          "retained_claim_rate": 0.049555555555555554,
+          "brier_skill": 0.0233070252787283,
+          "auc": 0.6500643090543863
+        },
+        {
+          "coverage": 0.85,
+          "escalation_rate": 0.15000000000000002,
+          "loss": 0.04579623579645639,
+          "retained_claim_rate": 0.049215686274509805,
+          "brier_skill": 0.021312076449137907,
+          "auc": 0.6465112862634839
+        },
+        {
+          "coverage": 0.8,
+          "escalation_rate": 0.19999999999999996,
+          "loss": 0.04539409885788722,
+          "retained_claim_rate": 0.048791666666666664,
+          "brier_skill": 0.021911620041049962,
+          "auc": 0.6485493135968495
+        },
+        {
+          "coverage": 0.75,
+          "escalation_rate": 0.25,
+          "loss": 0.04501325682982934,
+          "retained_claim_rate": 0.04831111111111111,
+          "brier_skill": 0.0209645633465273,
+          "auc": 0.6443118429935197
+        },
+        {
+          "coverage": 0.7,
+          "escalation_rate": 0.30000000000000004,
+          "loss": 0.04492337506787817,
+          "retained_claim_rate": 0.04823809523809524,
+          "brier_skill": 0.02151559397447078,
+          "auc": 0.6456825268112328
+        },
+        {
+          "coverage": 0.65,
+          "escalation_rate": 0.35,
+          "loss": 0.04524904754454279,
+          "retained_claim_rate": 0.048615384615384616,
+          "brier_skill": 0.02168301887837698,
+          "auc": 0.6448395193894502
+        },
+        {
+          "coverage": 0.6,
+          "escalation_rate": 0.4,
+          "loss": 0.045178358514383135,
+          "retained_claim_rate": 0.0485,
+          "brier_skill": 0.02100625676477974,
+          "auc": 0.6416564187853145
+        },
+        {
+          "coverage": 0.55,
+          "escalation_rate": 0.44999999999999996,
+          "loss": 0.044146137675467816,
+          "retained_claim_rate": 0.04733333333333333,
+          "brier_skill": 0.020995576835937668,
+          "auc": 0.6430916726611628
+        },
+        {
+          "coverage": 0.5,
+          "escalation_rate": 0.5,
+          "loss": 0.04488778380342827,
+          "retained_claim_rate": 0.048266666666666666,
+          "brier_skill": 0.02284023453075823,
+          "auc": 0.6410901056364736
+        },
+        {
+          "coverage": 0.45,
+          "escalation_rate": 0.55,
+          "loss": 0.044594055875446126,
+          "retained_claim_rate": 0.047851851851851854,
+          "brier_skill": 0.02124566839248032,
+          "auc": 0.6401897037507689
+        },
+        {
+          "coverage": 0.4,
+          "escalation_rate": 0.6,
+          "loss": 0.043772219999739355,
+          "retained_claim_rate": 0.04691666666666667,
+          "brier_skill": 0.02109499395755865,
+          "auc": 0.6448370104135235
+        },
+        {
+          "coverage": 0.35,
+          "escalation_rate": 0.65,
+          "loss": 0.04348200618692493,
+          "retained_claim_rate": 0.04666666666666667,
+          "brier_skill": 0.022632228565623524,
+          "auc": 0.6482267732267732
+        },
+        {
+          "coverage": 0.3,
+          "escalation_rate": 0.7,
+          "loss": 0.044128047590779346,
+          "retained_claim_rate": 0.04744444444444444,
+          "brier_skill": 0.023574679381696106,
+          "auc": 0.6542826438103834
+        },
+        {
+          "coverage": 0.25,
+          "escalation_rate": 0.75,
+          "loss": 0.04460559309740544,
+          "retained_claim_rate": 0.048133333333333334,
+          "brier_skill": 0.026429824343184638,
+          "auc": 0.6606539553519565
+        },
+        {
+          "coverage": 0.2,
+          "escalation_rate": 0.8,
+          "loss": 0.04391647816471712,
+          "retained_claim_rate": 0.04733333333333333,
+          "brier_skill": 0.026088608495909438,
+          "auc": 0.6585397180141732
+        },
+        {
+          "coverage": 0.15,
+          "escalation_rate": 0.85,
+          "loss": 0.045173386216867596,
+          "retained_claim_rate": 0.04911111111111111,
+          "brier_skill": 0.03267343631100772,
+          "auc": 0.6644355946488109
+        },
+        {
+          "coverage": 0.1,
+          "escalation_rate": 0.9,
+          "loss": 0.04577994810199086,
+          "retained_claim_rate": 0.049666666666666665,
+          "brier_skill": 0.0300835620660177,
+          "auc": 0.6615281580229708
+        },
+        {
+          "coverage": 0.05,
+          "escalation_rate": 0.95,
+          "loss": 0.0470956178571741,
+          "retained_claim_rate": 0.051333333333333335,
+          "brier_skill": 0.03290888849566287,
+          "auc": 0.6794042219200336
+        }
+      ],
+      "aurc": 0.04272663969088251,
+      "mean_brier_skill": 0.02384957185713908,
+      "coverage_grid": [
+        1.0,
+        0.95,
+        0.9,
+        0.85,
+        0.8,
+        0.75,
+        0.7,
+        0.65,
+        0.6,
+        0.55,
+        0.5,
+        0.45,
+        0.4,
+        0.35,
+        0.3,
+        0.25,
+        0.2,
+        0.15,
+        0.1,
+        0.05
+      ]
+    }
+  }
+}

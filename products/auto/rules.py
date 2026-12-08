@@ -46,7 +46,11 @@ AUTO_PRODUCT_PACK = {
     },
     "scoring": {
         "engine": "xgboost_research_model",
-        "note": "Research classifier trained on pseudo-labels; not a production tariff.",
+        "note": (
+            "Research classifier trained on the real freMTPL2 claim outcome "
+            "(ClaimNb >= 1); the mapping to recommendations is a documented research "
+            "convention, not an insurer acceptance policy nor a production tariff."
+        ),
     },
     "integrations": {
         "claims_history": "local_reference_dataset (data/reference/claims_history.json) — remplaçable par export CRM / AGIRA",

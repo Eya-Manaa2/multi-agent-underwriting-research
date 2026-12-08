@@ -1,0 +1,176 @@
+{
+  "generated_at_utc": "2026-12-07T09:25:01+00:00",
+  "python": "3.12.10",
+  "platform": "Windows-11-10.0.26300-SP0",
+  "arguments": {
+    "only": "benchmark,scenarios,fairness,uncertainty,explainability",
+    "sample_size": 2000,
+    "n_boot": 1000,
+    "per_scenario": 30,
+    "replicas": 5,
+    "with_llm": false,
+    "llm_sample": 200,
+    "collab_sample": 50,
+    "llm_rpm": 0
+  },
+  "experiment": "group_fairness",
+  "note": "Flag = any recommendation other than Accept_Standard. Error rates are relative to the observed claim, not to an acceptance decision.",
+  "B1_rules": {
+    "driver_age": {
+      "groups": {
+        "25-64": {
+          "n": 115088,
+          "observed_claim_rate": 0.04790247462811066,
+          "flag_rate": 0.02120116780202975,
+          "tpr_flag_given_claim": 0.031743152548521676,
+          "fpr_flag_given_no_claim": 0.020670773442847366
+        },
+        "<25": {
+          "n": 5955,
+          "observed_claim_rate": 0.07136859781696053,
+          "flag_rate": 0.8201511335012595,
+          "tpr_flag_given_claim": 0.8847058823529412,
+          "fpr_flag_given_no_claim": 0.8151898734177215
+        },
+        ">=65": {
+          "n": 14560,
+          "observed_claim_rate": 0.06002747252747253,
+          "flag_rate": 0.015453296703296704,
+          "tpr_flag_given_claim": 0.02402745995423341,
+          "fpr_flag_given_no_claim": 0.014905743095133712
+        }
+      },
+      "flag_rate_ratio_min_max": 0.01884201102951103,
+      "tpr_gap": 0.8606784223987078,
+      "fpr_gap": 0.8002841303225878
+    },
+    "bonus_malus": {
+      "groups": {
+        "<=100": {
+          "n": 134041,
+          "observed_claim_rate": 0.04911929931886512,
+          "flag_rate": 0.04732134197745466,
+          "tpr_flag_given_claim": 0.058930741190765495,
+          "fpr_flag_given_no_claim": 0.04672163945487498
+        },
+        ">100 (malus)": {
+          "n": 1562,
+          "observed_claim_rate": 0.14596670934699105,
+          "flag_rate": 0.7720870678617158,
+          "tpr_flag_given_claim": 0.8070175438596491,
+          "fpr_flag_given_no_claim": 0.7661169415292354
+        }
+      },
+      "flag_rate_ratio_min_max": 0.0612901626606834,
+      "tpr_gap": 0.7480868026688836,
+      "fpr_gap": 0.7193953020743604
+    },
+    "area": {
+      "groups": {
+        "A-C": {
+          "n": 74199,
+          "observed_claim_rate": 0.047723015134974865,
+          "flag_rate": 0.03570128977479481,
+          "tpr_flag_given_claim": 0.057610844394238914,
+          "fpr_flag_given_no_claim": 0.03460330040476662
+        },
+        "D-F (dense)": {
+          "n": 61404,
+          "observed_claim_rate": 0.05327014526740929,
+          "flag_rate": 0.07979936160510716,
+          "tpr_flag_given_claim": 0.11250382146132681,
+          "fpr_flag_given_no_claim": 0.07795916260987736
+        }
+      },
+      "flag_rate_ratio_min_max": 0.44738816272071436,
+      "tpr_gap": 0.0548929770670879,
+      "fpr_gap": 0.043355862205110736
+    }
+  },
+  "B2_ml": {
+    "driver_age": {
+      "groups": {
+        "25-64": {
+          "n": 115088,
+          "observed_claim_rate": 0.04790247462811066,
+          "flag_rate": 0.2931756568886417,
+          "tpr_flag_given_claim": 0.4808634137493198,
+          "fpr_flag_given_no_claim": 0.2837326032397901,
+          "mean_predicted": 0.048126500099897385,
+          "calibration_gap": 0.0002240254717867235
+        },
+        "<25": {
+          "n": 5955,
+          "observed_claim_rate": 0.07136859781696053,
+          "flag_rate": 0.6219983207388748,
+          "tpr_flag_given_claim": 0.7835294117647059,
+          "fpr_flag_given_no_claim": 0.6095840867992767,
+          "mean_predicted": 0.07215293496847153,
+          "calibration_gap": 0.0007843371515109943
+        },
+        ">=65": {
+          "n": 14560,
+          "observed_claim_rate": 0.06002747252747253,
+          "flag_rate": 0.49491758241758244,
+          "tpr_flag_given_claim": 0.6556064073226545,
+          "fpr_flag_given_no_claim": 0.4846558526961859,
+          "mean_predicted": 0.05926879122853279,
+          "calibration_gap": -0.0007586812989397382
+        }
+      },
+      "flag_rate_ratio_min_max": 0.4713447723466149,
+      "tpr_gap": 0.30266599801538613,
+      "fpr_gap": 0.32585148355948657
+    },
+    "bonus_malus": {
+      "groups": {
+        "<=100": {
+          "n": 134041,
+          "observed_claim_rate": 0.04911929931886512,
+          "flag_rate": 0.32185674532419184,
+          "tpr_flag_given_claim": 0.5056196840826246,
+          "fpr_flag_given_no_claim": 0.31236416987689963,
+          "mean_predicted": 0.04913859814405441,
+          "calibration_gap": 1.9298825189292823e-05
+        },
+        ">100 (malus)": {
+          "n": 1562,
+          "observed_claim_rate": 0.14596670934699105,
+          "flag_rate": 0.9660691421254801,
+          "tpr_flag_given_claim": 1.0,
+          "fpr_flag_given_no_claim": 0.9602698650674663,
+          "mean_predicted": 0.15673507750034332,
+          "calibration_gap": 0.010768368153352276
+        }
+      },
+      "flag_rate_ratio_min_max": 0.3331611903223245,
+      "tpr_gap": 0.4943803159173754,
+      "fpr_gap": 0.6479056951905666
+    },
+    "area": {
+      "groups": {
+        "A-C": {
+          "n": 74199,
+          "observed_claim_rate": 0.047723015134974865,
+          "flag_rate": 0.29961320233426325,
+          "tpr_flag_given_claim": 0.48856255295114376,
+          "fpr_flag_given_no_claim": 0.29014407427325994,
+          "mean_predicted": 0.048041146248579025,
+          "calibration_gap": 0.0003181311136041601
+        },
+        "D-F (dense)": {
+          "n": 61404,
+          "observed_claim_rate": 0.05327014526740929,
+          "flag_rate": 0.36512279330336783,
+          "tpr_flag_given_claim": 0.5585447875267502,
+          "fpr_flag_given_no_claim": 0.3542394165104158,
+          "mean_predicted": 0.05320178344845772,
+          "calibration_gap": -6.836181895156918e-05
+        }
+      },
+      "flag_rate_ratio_min_max": 0.8205820283734657,
+      "tpr_gap": 0.06998223457560643,
+      "fpr_gap": 0.06409534223715585
+    }
+  }
+}

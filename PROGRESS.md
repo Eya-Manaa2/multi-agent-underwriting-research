@@ -1,7 +1,27 @@
 # État du projet — pilote souscription (hors production)
 
-**Mise à jour :** 10 novembre 2026  
+**Mise à jour :** 7 décembre 2026 (phase finale)  
 **État :** checklist 30 j bien avancée (HITL, audit immuable, auth + RBAC, API, DPIA brouillon) ; toujours **pas** un système de production.
+
+## Phase finale (décembre 2026)
+
+| Action | Statut |
+|---|---|
+| Benchmark B1–B4 sur **un même échantillon** + IC bootstrap + DeLong / McNemar | **Fait** — `experiments/final/benchmark.py` |
+| Scénarios de gouvernance (S1–S7, comportement attendu fixé a priori) : apport mesurable du multi-agents | **Fait** — `experiments/final/governance_scenarios.py` |
+| Correctif : pièce obligatoire manquante → `Request_More_Info` ; pièce illisible → revue humaine | **Fait** — `agents/decision_agent_enhanced.py` |
+| Correctif : un indicateur d'antécédents → revue humaine en mode pilote | **Fait** |
+| Explicabilité : SHAP exact dans l'agent Risque + contrefactuel ; fidélité, stabilité | **Fait** — `agents/risk_agent.py`, `experiments/final/explainability.py` |
+| Incertitude épistémique (ensemble bootstrap) + courbes risque-couverture | **Fait** — `experiments/final/uncertainty_ensemble.py` |
+| Équité par groupe : TPR/FPR par rapport au sinistre, calibration par groupe | **Fait** — `experiments/final/group_fairness.py` |
+| Fournisseur LLM local Ollama (débloque B3, débat, vote sans quota) | **Fait** — `baseline_b3_llm_agent.py` |
+| Matrice exigences → fonctions (AI Act, RGPD) | **Fait** — `docs/CONFORMITY_MATRIX.md` |
+| Docker + CI GitHub Actions + `run_final.ps1` | **Fait** |
+| Note « pseudo-labels » corrigée dans le pack produit | **Fait** |
+| Prudential : téléchargement + QWK | **À lancer** (`.\run_final.ps1 -Prudential`, jeton Kaggle neuf) |
+| Révocation du jeton Kaggle partagé | **À faire par l'équipe** |
+
+Commande unique : `.\run_final.ps1` (ou `python -m experiments.final.run_all`) → `experiments/final/results/RESULTS.md`.
 
 ## Checklist 30 jours — suivi
 

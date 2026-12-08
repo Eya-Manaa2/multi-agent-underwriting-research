@@ -1,0 +1,202 @@
+{
+  "generated_at_utc": "2026-12-07T20:39:40+00:00",
+  "python": "3.12.10",
+  "platform": "Windows-11-10.0.26300-SP0",
+  "arguments": {
+    "only": "benchmark,collaboration",
+    "sample_size": 2000,
+    "n_boot": 1000,
+    "per_scenario": 30,
+    "replicas": 5,
+    "with_llm": true,
+    "llm_sample": 100,
+    "collab_sample": 30,
+    "llm_rpm": 0
+  },
+  "experiment": "collaboration",
+  "status": "ok",
+  "description": "collaboration schemes compared on the real freMTPL2 hold-out",
+  "hypothesis": "H1: debate / weighted vote reduce errors on ambiguous cases versus a single agent",
+  "sample_size": 30,
+  "sample_seed": 42,
+  "voters": 3,
+  "debate_rounds": 3,
+  "schemes": {
+    "pipeline": {
+      "kind": "deterministic",
+      "collaboration_mode": "sequential",
+      "latency_seconds_per_case": 0.043657876665626344,
+      "roc_auc": 0.5535714285714286,
+      "pr_auc": 0.10555555555555556,
+      "accuracy_at_0_5": 0.9,
+      "f1_claim": 0.0,
+      "base_rate": 0.06666666666666667,
+      "confusion_matrix_at_0_5": [
+        [
+          27,
+          1
+        ],
+        [
+          2,
+          0
+        ]
+      ],
+      "decision_counts": {
+        "Accept_Standard": 27,
+        "Accept_with_Surcharge": 2,
+        "Accept_with_Exclusion": 0,
+        "Reject": 1,
+        "Escalate_to_Human": 0,
+        "Request_More_Info": 0
+      },
+      "flagged_rate": 0.1,
+      "flag_precision": 0.0,
+      "flag_recall": 0.0
+    },
+    "orchestrator": {
+      "kind": "deterministic",
+      "collaboration_mode": "parallel",
+      "latency_seconds_per_case": 0.03593949333492977,
+      "roc_auc": 0.5535714285714286,
+      "pr_auc": 0.10555555555555556,
+      "accuracy_at_0_5": 0.9,
+      "f1_claim": 0.0,
+      "base_rate": 0.06666666666666667,
+      "confusion_matrix_at_0_5": [
+        [
+          27,
+          1
+        ],
+        [
+          2,
+          0
+        ]
+      ],
+      "decision_counts": {
+        "Accept_Standard": 27,
+        "Accept_with_Surcharge": 2,
+        "Accept_with_Exclusion": 0,
+        "Reject": 1,
+        "Escalate_to_Human": 0,
+        "Request_More_Info": 0
+      },
+      "flagged_rate": 0.1,
+      "flag_precision": 0.0,
+      "flag_recall": 0.0
+    },
+    "single_agent": {
+      "kind": "llm",
+      "collaboration_mode": "single",
+      "latency_seconds_per_case": 2.6343996299993404,
+      "roc_auc": 0.29464285714285715,
+      "pr_auc": 0.05507246376811594,
+      "accuracy_at_0_5": 0.9333333333333333,
+      "f1_claim": 0.0,
+      "base_rate": 0.06666666666666667,
+      "confusion_matrix_at_0_5": [
+        [
+          28,
+          0
+        ],
+        [
+          2,
+          0
+        ]
+      ],
+      "decision_counts": {
+        "Accept_Standard": 30,
+        "Accept_with_Surcharge": 0,
+        "Accept_with_Exclusion": 0,
+        "Reject": 0,
+        "Escalate_to_Human": 0,
+        "Request_More_Info": 0
+      },
+      "flagged_rate": 0.0,
+      "flag_precision": null,
+      "flag_recall": 0.0
+    },
+    "weighted_vote": {
+      "kind": "llm",
+      "collaboration_mode": "weighted_vote",
+      "voter_roles": [
+        "actuaire",
+        "souscripteur",
+        "auditeur_risque"
+      ],
+      "initial_disagreement_rate": 1.0,
+      "latency_seconds_per_case": 12.873155766667333,
+      "roc_auc": 0.3571428571428571,
+      "pr_auc": 0.07417582417582418,
+      "accuracy_at_0_5": 0.9333333333333333,
+      "f1_claim": 0.0,
+      "base_rate": 0.06666666666666667,
+      "confusion_matrix_at_0_5": [
+        [
+          28,
+          0
+        ],
+        [
+          2,
+          0
+        ]
+      ],
+      "decision_counts": {
+        "Accept_Standard": 3,
+        "Accept_with_Surcharge": 0,
+        "Accept_with_Exclusion": 0,
+        "Reject": 27,
+        "Escalate_to_Human": 0,
+        "Request_More_Info": 0
+      },
+      "flagged_rate": 0.9,
+      "flag_precision": 0.07407407407407407,
+      "flag_recall": 1.0
+    },
+    "debate": {
+      "kind": "llm",
+      "collaboration_mode": "debate",
+      "voter_roles": [
+        "actuaire",
+        "souscripteur",
+        "auditeur_risque"
+      ],
+      "debate_rounds": 3,
+      "initial_disagreement_rate": 0.06666666666666667,
+      "final_disagreement_rate": 0.7666666666666667,
+      "resolved_disagreement_rate": 0.0,
+      "latency_seconds_per_case": 46.83433530666516,
+      "roc_auc": 0.5178571428571428,
+      "pr_auc": 0.08571428571428572,
+      "accuracy_at_0_5": 0.9333333333333333,
+      "f1_claim": 0.0,
+      "base_rate": 0.06666666666666667,
+      "confusion_matrix_at_0_5": [
+        [
+          28,
+          0
+        ],
+        [
+          2,
+          0
+        ]
+      ],
+      "decision_counts": {
+        "Accept_Standard": 18,
+        "Accept_with_Surcharge": 8,
+        "Accept_with_Exclusion": 0,
+        "Reject": 4,
+        "Escalate_to_Human": 0,
+        "Request_More_Info": 0
+      },
+      "flagged_rate": 0.4,
+      "flag_precision": 0.0,
+      "flag_recall": 0.0
+    }
+  },
+  "provider": "ollama",
+  "model": "qwen2.5:3b",
+  "llm_calls": 391,
+  "invalid_llm_outputs": 0,
+  "invalid_llm_output_rate": 0.0,
+  "calls_per_minute": 0
+}

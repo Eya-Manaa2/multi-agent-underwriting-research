@@ -1,0 +1,10 @@
+DOCUMENT FICTIF - DEMONSTRATION. Aucune personne ni contrat reel.
+RELEVE D'INFORMATION - ASSURANCE AUTOMOBILE
+Assureur precedent : Compagnie Fictive de l'Ouest
+Souscripteur : M. Exemple Trois
+Vehicule assure : immatriculation EF-456-GH
+Periode : du 01/01/2023 au 30/06/2025
+Coefficient de reduction-majoration (CRM) : 0,90
+Sinistres sur les 5 dernieres annees :
+Sinistre du 11/03/2024 - responsable - 7 800 EUR
+Contrat resilie le 30/06/2025 par l'assureur pour fausse declaration

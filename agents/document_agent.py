@@ -3,6 +3,12 @@
 import re
 import unicodedata
 
+from utils.document_extraction import (
+    SEVERE_RESILIATIONS,
+    compare_with_application,
+    extract_fields,
+)
+
 class DocumentAgent:
     """Analyzes policy documents and conditions"""
 
@@ -86,12 +92,56 @@ class DocumentAgent:
                 if re.search(pattern, lowered_document)
             ]
             result['warnings'].append(
-                'Repérage lexical indicatif uniquement : aucun sens contractuel ni effet sur la recommandation n’est établi. Une revue humaine du document original est requise.'
+                'Repérage lexical des clauses indicatif uniquement (sans effet sur la recommandation). Seuls les faits extraits des pièces (CRM, sinistres, résiliation, permis, carte grise) sont pris en compte ; l’original reste à revoir par un humain.'
             )
         elif uploaded_document['provided'] and not document_text:
             result['warnings'].append(
                 'La pièce est jointe au dossier, mais son contenu n’a pas pu être extrait et n’a pas été analysé.'
             )
+
+        # Structured reading of the pieces: documented facts, checked against the
+        # declared application. Only on a supported (auto) file with text.
+        result['extracted_fields'] = {}
+        result['discrepancies'] = []
+        result['document_alerts'] = []
+        result['verified_application'] = None
+        if document_text and uploaded_document['scope_status'] == 'supported':
+            extracted = extract_fields(document_text)
+            discrepancies, verified = compare_with_application(application, extracted)
+            result['extracted_fields'] = extracted
+            result['discrepancies'] = discrepancies
+            result['verified_application'] = verified
+            material = [d for d in discrepancies if d['material']]
+            if material:
+                uploaded_document['affects_decision'] = True
+                uploaded_document['affects_risk_score'] = True
+                result['warnings'].append(
+                    'Écarts matériels entre la déclaration et les pièces : '
+                    + ', '.join(d['field'] for d in material)
+                    + '. Le risque est recalculé sur les valeurs des pièces.'
+                )
+            resiliation = (extracted.get('resiliation') or {}).get('value') or {}
+            if resiliation.get('status') == 'resiliated':
+                result['document_alerts'].append({
+                    'code': f"resiliation_{resiliation.get('reason')}",
+                    'severe': resiliation.get('reason') in SEVERE_RESILIATIONS,
+                    'label': f"Résiliation par l’assureur précédent : {resiliation.get('reason')}",
+                    'evidence': extracted['resiliation'].get('evidence'),
+                    'source': extracted['resiliation'].get('source'),
+                })
+            if extracted.get('licence_status'):
+                result['document_alerts'].append({
+                    'code': 'licence_suspended_or_cancelled', 'severe': True,
+                    'label': 'Permis de conduire suspendu ou annulé',
+                    'evidence': extracted['licence_status'].get('evidence'),
+                    'source': extracted['licence_status'].get('source'),
+                })
+            usage = (extracted.get('usage') or {}).get('value')
+            if usage == 'competition':
+                result['exclusions'].append('Usage en compétition (exclu de la garantie)')
+            elif usage in ('commercial', 'professionnel'):
+                result['conditions'].append(
+                    f'Usage {usage} déclaré : tarif et garanties à adapter')
 
         checklist = result.get('document_checklist')
         if checklist:

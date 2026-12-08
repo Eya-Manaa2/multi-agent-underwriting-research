@@ -105,6 +105,10 @@ VOTER_ROLES = (
 )
 
 
+# Count of LLM replies that stayed invalid after retries (handled fail-closed).
+_INVALID = [0]
+
+
 class _Pacer:
     """Global request pacer: keeps LLM calls within the provider requests-per-minute."""
 
@@ -168,6 +172,7 @@ def _ballot(agent, outcome, weight) -> dict:
         'decision': outcome['decision'],
         'claim_risk': float(outcome['claim_risk']),
         'weight': float(weight),
+        'rationale': str(outcome.get('rationale') or '(justification non fournie)'),
     }
 
 
@@ -191,7 +196,7 @@ def _debate_prompt(base_prompt, round_no, previous) -> str:
     else:
         lines = '\n'.join(
             f"- {p['agent']} : {p['decision']} (probabilité {p['claim_risk']:.2f}) "
-            f"— {p['rationale']}"
+            f"— {p.get('rationale') or '(justification non fournie)'}"
             for p in previous
         )
         tail = (
@@ -209,7 +214,8 @@ def _run_single_agent(agent, records, geo_tool, pacer):
     for record in records:
         pacer.wait()
         geo = geo_tool.risk_for(record['area'])
-        outcome = agent.recommend(record, geo)
+        outcome = agent.complete_or_fallback(agent._build_prompt(record, geo))
+        _INVALID[0] += int(not outcome.get('valid_output', True))
         decisions.append(outcome['decision'])
         risks.append(outcome['claim_risk'])
     return decisions, np.asarray(risks, dtype=float)
@@ -223,7 +229,8 @@ def _run_weighted_vote(panel, records, geo_tool, pacer):
         ballots = []
         for name, member in panel:
             pacer.wait()
-            outcome = member.recommend(record, geo)
+            outcome = member.complete_or_fallback(member._build_prompt(record, geo))
+            _INVALID[0] += int(not outcome.get('valid_output', True))
             # Confidence: distance from the maximally uncertain estimate (p = 0.5).
             weight = 2.0 * abs(outcome['claim_risk'] - 0.5)
             ballots.append(_ballot(name, outcome, weight))
@@ -249,7 +256,8 @@ def _run_debate(panel, records, geo_tool, rounds, pacer):
                 prompt = _debate_prompt(
                     member._build_prompt(record, geo), round_no, history
                 )
-                outcome = member.complete(prompt)
+                outcome = member.complete_or_fallback(prompt)
+                _INVALID[0] += int(not outcome.get('valid_output', True))
                 proposals.append(_ballot(name, outcome, 1.0))
             if round_no == 1:
                 first_round = proposals
@@ -372,6 +380,7 @@ def run(
     result['provider'] = provider
     result['model'] = model
     pacer = _Pacer(calls_per_minute)
+    _INVALID[0] = 0
     pacer.calls = 1  # count the preflight probe
     pacer._last = time.perf_counter()
 
@@ -430,6 +439,8 @@ def run(
             return result
 
     result['llm_calls'] = pacer.calls
+    result['invalid_llm_outputs'] = _INVALID[0]
+    result['invalid_llm_output_rate'] = _INVALID[0] / max(1, pacer.calls - 1)
     result['calls_per_minute'] = calls_per_minute
     # Decision agreement between the sequential pipeline and the orchestrator fan-out.
     return result
