@@ -1,0 +1,12 @@
+DOCUMENT FICTIF - DEMONSTRATION. Aucune personne ni contrat reel.
+RELEVE D'INFORMATION - ASSURANCE AUTOMOBILE
+Assureur precedent : Assurances Fictives du Nord
+Souscripteur : M. Exemple Deux
+Vehicule assure : immatriculation GH-789-JK
+Periode : du 01/01/2022 au 30/09/2026
+Coefficient de reduction-majoration (CRM) : 1,25
+Sinistres sur les 5 dernieres annees :
+Sinistre du 03/02/2025 - responsable - 4 300 EUR
+Sinistre du 19/11/2025 - responsable - 2 150 EUR
+Sinistre du 08/07/2026 - non responsable - 900 EUR
+Resiliation : aucune

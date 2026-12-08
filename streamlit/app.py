@@ -388,7 +388,131 @@ def render_underwriting_report(report: dict):
         )
 
 
+FIELD_LABELS_FR = {
+    'birth_date': 'Date de naissance (permis)', 'licence_date': 'Permis B obtenu le',
+    'licence_status': 'Statut du permis', 'registration': 'Immatriculation',
+    'first_registration_date': '1re immatriculation', 'vehicle_power': 'Puissance fiscale (CV)',
+    'vehicle_gas': 'Carburant', 'bonus_malus': 'Coefficient bonus-malus (relevé)',
+    'resiliation': 'Résiliation', 'usage': 'Usage du véhicule',
+}
+RESPONSIBILITY_FR = {'responsible': 'responsable', 'non_responsible': 'non responsable',
+                     'partial': 'partiellement responsable', 'unknown': 'non précisée'}
+
+
+def _eur(value):
+    return '—' if not isinstance(value, (int, float)) else f"{value:,.0f} €".replace(',', ' ')
+
+
+def render_agent_analyses(result: dict):
+    """What each specialist found, along the five axes of the objective."""
+    report = result.get('report_result') or {}
+    decision = result.get('decision_result') or {}
+    st.markdown('<div class="section-label">Analyse des agents spécialisés</div>', unsafe_allow_html=True)
+    tabs = st.tabs(['Données client', 'Pièces du dossier', 'Risque et prime',
+                    'Informations externes', 'Historique sinistres', 'Décision'])
+
+    customer = result.get('customer_result') or {}
+    with tabs[0]:
+        source = customer.get('profile_source')
+        st.caption('Profil établi sur ' + ('les valeurs vérifiées dans les pièces' if source == 'documents'
+                                            else 'la déclaration du client'))
+        cols = st.columns(3)
+        cols[0].metric('Bande bonus-malus', customer.get('bonus_malus_band') or '—')
+        years = customer.get('licence_years')
+        cols[1].metric('Ancienneté du permis', '—' if years is None else f'{years} an(s)')
+        cols[2].metric('Facteurs de risque', len(customer.get('risk_factors') or []))
+        for factor in customer.get('risk_factors') or []:
+            st.write(f'- {factor}')
+
+    verification = report.get('verification') or {}
+    with tabs[1]:
+        fields = verification.get('extracted_fields') or {}
+        if not fields:
+            st.info('Aucune pièce lisible et dans le périmètre : rien n’a été extrait.')
+        else:
+            st.write('**Faits extraits des pièces**')
+            rows = []
+            for name, item in fields.items():
+                value = item.get('value')
+                if isinstance(value, dict):
+                    value = value.get('reason') or {'none': 'aucune'}.get(value.get('status'), value.get('status'))
+                rows.append({'Élément': FIELD_LABELS_FR.get(name, name), 'Valeur': str(value),
+                             'Pièce': item.get('source'), 'Passage': item.get('evidence')})
+            st.dataframe(rows, use_container_width=True, hide_index=True)
+        discrepancies = verification.get('discrepancies') or []
+        if discrepancies:
+            st.write('**Écarts entre la déclaration et les pièces**')
+            for d in discrepancies:
+                line = (f"{d['note']} — déclaré : {d['declared']} · pièce : {d['documented']}"
+                        f" ({d.get('source') or '—'})")
+                (st.error if d.get('material') else st.warning)(line)
+        elif fields:
+            st.success('Déclaration conforme aux pièces.')
+        for alert in verification.get('alerts') or []:
+            (st.error if alert.get('severe') else st.warning)(alert.get('label'))
+
+    risk = result.get('risk_result') or {}
+    pricing = (report.get('pricing') or {})
+    with tabs[2]:
+        cols = st.columns(3)
+        probability = risk.get('claim_probability')
+        cols[0].metric('Probabilité de sinistre (1 an)',
+                       '—' if probability is None else f'{probability * 100:.1f} %')
+        model = pricing.get('model') or {}
+        cols[1].metric('Prime pure', _eur(model.get('pure_premium_eur')))
+        premium = pricing.get('premium') or {}
+        cols[2].metric('Prime indicative proposée', _eur(premium.get('proposed_premium_eur')),
+                       help=premium.get('note'))
+        if model.get('status') == 'ok':
+            st.caption(
+                f"Fréquence attendue {model['expected_claims_per_year']:.3f} sinistre/an × coût moyen "
+                f"{_eur(model['expected_cost_per_claim_eur'])} = prime pure ; prime technique = prime pure / "
+                f"{model['target_loss_ratio']:.0%} ; politique {model.get('policy')}.")
+        factors = risk.get('risk_factors') or []
+        if factors:
+            st.write('**Facteurs du modèle (contributions SHAP exactes)**')
+            for factor in factors:
+                st.write(f'- {factor}')
+        counterfactual = risk.get('counterfactual')
+        if counterfactual:
+            st.caption(f"Contrefactuel : avec un bonus-malus de {counterfactual['to']:.0f}, le modèle "
+                       f"recommanderait « {counterfactual['new_decision']} ».")
+
+    external = result.get('external_result') or {}
+    with tabs[3]:
+        for factor in external.get('external_factors') or []:
+            st.write(f'- {factor}')
+        agira = external.get('agira') or {}
+        if agira.get('available') and not agira.get('real_data'):
+            st.caption('AGIRA : fixture de démonstration, données non réelles.')
+
+    claims = report.get('claims_detail') or {}
+    with tabs[4]:
+        st.caption('Sources : ' + (', '.join(claims.get('sources_used') or []) or 'aucune'))
+        rows = [{'Date': (c.get('date') or '—')[:4] if c.get('year_only') else (c.get('date') or '—'),
+                 'Responsabilité': RESPONSIBILITY_FR.get(c.get('responsibility'), c.get('responsibility')),
+                 'Montant': _eur(c.get('amount_eur')), 'Origine': c.get('origin'),
+                 'Déjà au relevé': 'oui' if c.get('also_on_releve') else ''}
+                for c in claims.get('claims') or []]
+        if rows:
+            st.dataframe(rows, use_container_width=True, hide_index=True)
+        cols = st.columns(2)
+        cols[0].metric('Sinistres responsables (3 ans)', claims.get('responsible_claims_3y') or 0)
+        loading = claims.get('claims_loading') or 0
+        cols[1].metric('Chargement sinistres', f'{loading * 100:.0f} %')
+        for indicator in (result.get('claims_result') or {}).get('fraud_indicators') or []:
+            st.warning(indicator)
+
+    with tabs[5]:
+        st.subheader(DECISION_LABELS.get(decision.get('final_decision'), decision.get('final_decision')))
+        st.write('**Raisonnement de l’agent Décision**')
+        for reason in decision.get('reasons') or []:
+            st.write(f'- {reason}')
+    st.divider()
+
+
 def render_decision_summary(result: dict):
+    render_agent_analyses(result)
     report = result.get('report_result') or {}
     if report:
         render_underwriting_report(report)
@@ -475,6 +599,24 @@ def render_decision_summary(result: dict):
     st.write('**Suite proposée**')
     for step in explanation['next_steps']:
         st.write(f'- {step}')
+
+
+DOCUMENT_TYPE_HINTS = (
+    ('releve', 'releve_information'), ('antecedent', 'releve_information'),
+    ('carte_grise', 'carte_grise'), ('carte-grise', 'carte_grise'), ('immatric', 'carte_grise'),
+    ('permis', 'permis_conduire'),
+    ('devis', 'devis_ou_police'), ('condition', 'devis_ou_police'), ('police', 'devis_ou_police'),
+)
+
+
+def guess_document_type(filename: str, required_documents: list) -> str | None:
+    """Pre-select the piece type from its file name (the user can change it)."""
+    lowered = filename.lower()
+    labels = {doc['code']: doc['label_fr'] for doc in required_documents}
+    for hint, code in DOCUMENT_TYPE_HINTS:
+        if hint in lowered and code in labels:
+            return labels[code]
+    return None
 
 
 def render_application_page(user: dict):
@@ -598,10 +740,12 @@ def render_application_page(user: dict):
                     f"**{Path(uploaded.name).name}** · {size_label}"
                 )
             with type_column:
+                guessed = guess_document_type(Path(uploaded.name).name, required_documents)
                 declared_label = st.selectbox(
                     'Type de pièce',
                     type_choices,
-                    index=len(type_choices) - 1,
+                    index=(type_choices.index(guessed) if guessed in type_choices
+                           else len(type_choices) - 1),
                     key=f'declared_type_{index}',
                     label_visibility='collapsed',
                 )

@@ -132,29 +132,29 @@ Le contrat de features est défini une seule fois dans `utils/actuarial_features
 
 ---
 
-## 5. Architecture Multi-Agents
+## 5. Architecture Multi-Agents (telle qu'implémentée)
 
-### 5.1 Agents Spécialisés (6)
+Graphe LangGraph de **11 agents** partageant un état de dossier, exécutable en mode `sequential` ou `parallel` (`orchestrator/langgraph_orchestrator.py`). Le rôle d'orchestrateur est tenu par le graphe lui-même, pas par un agent dédié.
 
-1. **Intake/Validation** : Réception, validation de complétude, normalisation
-2. **Agent Client** : Analyse du profil, cohérence des déclarations, score de profil
-3. **Agent Documents** : RAG sur conditions générales, vérification d'éligibilité
-4. **Agent Risque** : Scoring ML (XGBoost) + règles actuarielles
-5. **Agent Externe** : Données météo, zones à risque, registres publics
-6. **Agent Sinistres** : Historique, fréquence/sévérité, signaux de fraude
+### 5.1 Analyse (7)
 
-### 5.2 Agents de Décision (2)
+1. **Intake** : validation stricte (types, bornes), sans imputation ; refus du dossier si invalide.
+2. **Client** : profil (tranche de bonus-malus, âge).
+3. **Risque** : modèle XGBoost freMTPL2 → probabilité de sinistre, contributions SHAP exactes, contrefactuel.
+4. **Incertitude** : entropie normalisée de la probabilité ; recommande l'escalade au-delà du seuil.
+5. **Documents** : extraction multi-pièces et OCR optionnel, checklist produit, contrôle du périmètre (auto vs hors périmètre), repérage lexical pour revue humaine. Revue LLM optionnelle (opt-in, citée, ne décide jamais).
+6. **Externe** : risque de zone (jeu de référence versionné) et connecteur AGIRA (fixture fictive).
+7. **Sinistres** : antécédents au fichier de référence, indicateurs.
 
-7. **Orchestrateur** : Planification, routage, détection de conflits
-8. **Agent Décideur** : Agrégation, arbitrage, calcul d'incertitude
+### 5.2 Décision (1)
 
-### 5.3 Agents de Gouvernance (3)
+8. **Décision** : agrégation (score du modèle + dossier incomplet ou illisible + pièce hors périmètre + indicateurs d'antécédents) ; en mode pilote, tout refus et tout dossier ambigu sont transmis à un humain.
 
-9. **Agent Équité** : Tests de biais, blocage si seuil dépassé
-10. **Agent Conformité** : Vérification légale, RGPD, IA Act
-11. **Agent Explication** : Explications globales et locales, contrefactuels
+### 5.3 Gouvernance (3)
 
----
+9. **Équité** : signalement individuel (proxys âge et zone) ; l'analyse statistique se fait par groupe, hors ligne.
+10. **Conformité** : contrôles d'explication et de traçabilité, statut « prototype non certifié ».
+11. **Explication** : restitution client / régulateur / auditeur, ancrée dans les contributions SHAP.
 
 ## 6. Baselines et Variantes
 
@@ -205,33 +205,29 @@ Le contrat de features est défini une seule fois dans `utils/actuarial_features
 
 ## 8. Stack Technique
 
-- **Orchestration** : LangGraph
-- **LLM** : OpenAI GPT-4 (prototypage) / Open source local (confidentialité)
-- **RAG** : Chroma + sentence-transformers
-- **Scoring** : scikit-learn, XGBoost
-- **Incertitude** : MAPIE (prédiction conforme)
-- **Équité** : Fairlearn
-- **Explicabilité** : SHAP, DiCE
-- **Interface** : Streamlit
-- **Backend** : SQLite
-- **MLOps** : MLflow
+| Besoin | Prévu au cadrage | Réalisé | Commentaire |
+|---|---|---|---|
+| Orchestration | LangGraph | **LangGraph** | modes séquentiel et parallèle |
+| LLM | GPT-4 / open source local | **Groq (gpt-oss-20b), Gemini, Ollama local** | optionnel, n'intervient jamais dans la décision |
+| RAG | Chroma + sentence-transformers | non retenu | revue documentaire LLM avec citations du texte fourni ; RAG juridique hors périmètre |
+| Scoring | scikit-learn, XGBoost | **XGBoost** + GLM Poisson / Gamma (prime pure) | |
+| Incertitude | MAPIE (conformal) | **entropie + ensemble bootstrap** (risque-couverture) | le conformal binaire sur un événement rare (5 %) donne des ensembles peu informatifs |
+| Équité | Fairlearn | **implémentation directe** (parité, TPR/FPR, calibration par groupe) | mêmes métriques, sans dépendance |
+| Explicabilité | SHAP, DiCE | **TreeSHAP natif XGBoost** + contrefactuel bonus-malus | exact pour les arbres ; DiCE inutile pour un seul levier actionnable |
+| Interface | Streamlit | **Streamlit** + API FastAPI | |
+| Backend | SQLite | **SQLite** (audit à chaîne de hachage) | |
+| MLOps | MLflow | non retenu | provenance par manifestes et empreintes ; Docker + CI GitHub Actions |
 
----
+## 9. Planning
 
-## 9. Planning (Accéléré)
-
-**Phase actuelle** : Phase 0 - Cadrage ✅
-
-**Prochaines phases** :
-- Phase 1 : Données ✅ (terminé)
-- Phase 2 : Baselines (en cours)
-- Phase 3 : Agents spécialisés
-- Phase 4 : Orchestration
-- Phase 5 : Gouvernance
-- Phase 6 : Expérimentation
-- Phase 7 : Rédaction
-
----
+- Phase 0 : Cadrage ✅
+- Phase 1 : Données (freMTPL2) ✅
+- Phase 2 : Baselines B1–B4 ✅
+- Phase 3 : Agents spécialisés ✅
+- Phase 4 : Orchestration ✅
+- Phase 5 : Gouvernance (HITL, audit, RBAC) ✅
+- Phase 6 : Expérimentation finale (`experiments/final/`) ✅
+- Phase 7 : Rédaction du rapport final — en cours
 
 ## 10. Risques et Mitigation
 
@@ -256,4 +252,4 @@ Le contrat de features est défini une seule fois dans `utils/actuarial_features
 
 ---
 
-**Statut** : Cadrage validé, prêt pour Phase 2 (Baselines)
+**Statut** : note de cadrage mise à jour en fin de projet ; les résultats figurent dans `experiments/final/results/RESULTS.md` et le rapport final.

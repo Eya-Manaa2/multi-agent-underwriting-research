@@ -71,8 +71,29 @@ SYSTEM_PROMPT = (
     '{"decision":"Accept_Standard|Accept_with_Surcharge|Reject",'
     '"claim_risk":0.0,"rationale":"..."}. '
     '"decision" doit appartenir exactement à cette liste, "claim_risk" est un nombre '
-    'entre 0 et 1, et "rationale" une justification courte.'
+    'entre 0 et 1, et "rationale" une justification courte. '
+    # Same reference points as the ML baseline (B2) is given through its thresholds:
+    # without them a small model cannot place a rare event (about 5 % a year).
+    'Repères du portefeuille : le taux annuel moyen de sinistre est d’environ 5 % ; '
+    'la plupart des dossiers ont une probabilité comprise entre 2 % et 10 %, et un '
+    'risque supérieur à 15 % est rare. Convention de décision : Accept_Standard si la '
+    'probabilité estimée est inférieure à 0,05, Accept_with_Surcharge entre 0,05 et '
+    '0,15, Reject à partir de 0,15. Un malus élevé (coefficient > 100), un conducteur '
+    'de moins de 25 ans et une zone dense augmentent le risque ; un bonus (coefficient '
+    'proche de 50) le diminue.'
 )
+
+
+def _canonical_decision(value):
+    """Map case / separator variants ("Accept_With_Surcharge", "accept with
+    surcharge") onto the exact label. A label outside the list stays invalid."""
+    if not isinstance(value, str):
+        return value
+    key = ''.join(ch for ch in value.lower() if ch.isalnum())
+    for label in CLASS_LABELS:
+        if ''.join(ch for ch in label.lower() if ch.isalnum()) == key:
+            return label
+    return value
 
 
 class GeoRiskTool:
@@ -105,7 +126,7 @@ class GeoRiskTool:
 class SingleLLMAgentBaseline:
     """A single LLM agent asked to decide, with a geographic-risk tool."""
 
-    PROVIDERS = {'groq', 'gemini'}
+    PROVIDERS = {'groq', 'gemini', 'ollama'}
 
     def __init__(self, client=None, model=None, provider=None, system_prompt=None):
         self.client = client
@@ -125,9 +146,13 @@ class SingleLLMAgentBaseline:
             return 'gemini'
         if os.getenv('GROQ_API_KEY'):
             return 'groq'
+        if os.getenv('OLLAMA_MODEL'):
+            return 'ollama'
         return ''
 
     def _default_model(self, provider: str) -> str:
+        if provider == 'ollama':
+            return os.getenv('OLLAMA_MODEL', 'qwen2.5:7b')
         if provider == 'gemini':
             return os.getenv('GEMINI_MODEL', 'gemini-3.8-flash')
         return os.getenv('GROQ_MODEL', 'openai/gpt-oss-20b')
@@ -182,6 +207,23 @@ class SingleLLMAgentBaseline:
                 last = error
         raise last
 
+    def complete_or_fallback(self, prompt) -> dict:
+        """Like ``complete`` but a case whose reply stays invalid after every retry
+        does not abort the whole experiment: it is recorded as an invalid output and
+        handled fail-closed (``Reject`` = never accepted automatically, uninformative
+        probability 0.5). Provider failures (``RuntimeError``) still abort."""
+        try:
+            outcome = self.complete(prompt)
+            outcome['valid_output'] = True
+            return outcome
+        except ValueError as error:
+            return {
+                'decision': 'Reject',
+                'claim_risk': 0.5,
+                'rationale': f'(sortie LLM invalide, traitée en fail-closed : {error})',
+                'valid_output': False,
+            }
+
     @staticmethod
     def _parse(content) -> dict:
         """Parse the JSON reply, tolerating fences, prose or a dropped closing quote.
@@ -230,6 +272,8 @@ class SingleLLMAgentBaseline:
             return self._generate_groq(model, prompt, temperature)
         if provider == 'gemini':
             return self._generate_gemini(model, prompt, temperature)
+        if provider == 'ollama':
+            return self._generate_ollama(model, prompt, temperature)
         raise RuntimeError(f'Fournisseur LLM non supporté : {provider or "aucun"}')
 
     def _generate_groq(self, model, prompt, temperature=0.0) -> str:
@@ -294,6 +338,40 @@ class SingleLLMAgentBaseline:
                 f'Réponse Gemini illisible ({type(error).__name__}).'
             ) from error
 
+    def _generate_ollama(self, model, prompt, temperature=0.0) -> str:
+        """Local open-weight model served by Ollama (no quota, data stays local).
+
+        Uses the standard library only. ``OLLAMA_HOST`` defaults to the local
+        daemon; ``format: json`` constrains the reply to a JSON object.
+        """
+        import urllib.error
+        import urllib.request
+
+        host = os.getenv('OLLAMA_HOST', 'http://localhost:11434').rstrip('/')
+        payload = json.dumps({
+            'model': model,
+            'messages': [
+                {'role': 'system', 'content': self.system_prompt},
+                {'role': 'user', 'content': prompt},
+            ],
+            'stream': False,
+            'format': 'json',
+            'options': {'temperature': temperature, 'seed': 42, 'num_predict': 400},
+        }).encode('utf-8')
+        request = urllib.request.Request(
+            f'{host}/api/chat', data=payload,
+            headers={'Content-Type': 'application/json'}, method='POST')
+        try:
+            with urllib.request.urlopen(request, timeout=180) as response:
+                body = json.loads(response.read().decode('utf-8'))
+        except (urllib.error.URLError, TimeoutError, OSError) as error:
+            raise RuntimeError(
+                f'Échec de la requête Ollama ({type(error).__name__}) : vérifie que '
+                f'« ollama serve » tourne et que le modèle {model} est installé '
+                f'(ollama pull {model}). Aucun résultat LLM n’a été utilisé.'
+            ) from error
+        return (body.get('message') or {}).get('content', '')
+
     def _get_client(self, provider):
         if self.client is not None:
             return self.client
@@ -317,17 +395,29 @@ class SingleLLMAgentBaseline:
     def _validate(response, provider, model) -> dict:
         if not isinstance(response, dict):
             raise ValueError('La réponse LLM doit être un objet JSON.')
-        decision = response.get('decision')
+        decision = _canonical_decision(response.get('decision'))
         claim_risk = response.get('claim_risk')
         rationale = response.get('rationale')
         if decision not in CLASS_LABELS:
             raise ValueError(f'Décision LLM invalide : {decision!r}.')
+        if isinstance(claim_risk, str):
+            # Small local models sometimes quote the number ("0.07", "7 %").
+            text = claim_risk.strip().replace(',', '.').rstrip('%').strip()
+            try:
+                claim_risk = float(text)
+            except ValueError:
+                pass
         if isinstance(claim_risk, bool) or not isinstance(claim_risk, (int, float)):
             raise ValueError('claim_risk doit être un nombre.')
+        if 1.0 < float(claim_risk) <= 100.0:
+            # A percentage instead of a probability (7 -> 0.07).
+            claim_risk = float(claim_risk) / 100.0
         if not 0.0 <= float(claim_risk) <= 1.0:
             raise ValueError('claim_risk doit être compris entre 0 et 1.')
         if not isinstance(rationale, str) or not rationale.strip():
-            raise ValueError('La justification LLM est absente.')
+            # Explanatory only, never part of the decision: a missing justification
+            # is recorded as such instead of failing the whole run.
+            rationale = '(justification non fournie par le modèle)'
         return {
             'decision': decision,
             'claim_risk': float(claim_risk),

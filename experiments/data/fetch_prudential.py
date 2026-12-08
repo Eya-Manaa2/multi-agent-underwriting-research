@@ -30,6 +30,7 @@ import hashlib
 import json
 import os
 import tempfile
+import zipfile
 from datetime import datetime, timezone
 from pathlib import Path
 from urllib.error import HTTPError
@@ -47,7 +48,7 @@ DOWNLOAD_URL = (
     f'https://www.kaggle.com/api/v1/competitions/data/download/{COMPETITION}/{FILE_NAME}'
 )
 
-EXPECTED_COLUMNS = 129  # Id + 127 real features + Response
+EXPECTED_COLUMNS = 128  # Id + 126 real features + Response (as published)
 MAX_DOWNLOAD_BYTES = 200 * 1024 * 1024
 
 # The Competition Terms are non-commercial research use only: recorded honestly.
@@ -97,10 +98,10 @@ def _authorization() -> str:
     )
 
 
-def _download(authorization: str, destination: Path) -> tuple[int, str]:
+def _download(authorization: str, destination: Path, url: str = DOWNLOAD_URL) -> tuple[int, str]:
     """Download the competition file with the given Authorization header and hash it."""
     request = Request(
-        DOWNLOAD_URL,
+        url,
         headers={'Authorization': authorization, 'User-Agent': 'underwriting-research/1.0'},
     )
     digest = hashlib.sha256()
@@ -145,7 +146,7 @@ def inspect_csv(path: Path) -> dict:
         if len(header) != EXPECTED_COLUMNS:
             raise ValueError(
                 f'{path.name}: expected {EXPECTED_COLUMNS} columns '
-                f'(Id + 127 features + Response), found {len(header)}.'
+                f'(Id + 126 features + Response), found {len(header)}.'
             )
         if header[0] != 'Id' or header[-1] != 'Response':
             raise ValueError(
@@ -196,7 +197,40 @@ def fetch(output_dir: Path = OUTPUT_DIR) -> dict:
     os.close(descriptor)
     temporary_path = Path(temporary_name)
     try:
-        byte_count, sha256 = _download(authorization, temporary_path)
+        # The competition publishes train.csv zipped (train.csv.zip); try the known names,
+        # then the whole-competition archive.
+        candidates = [
+            f'https://www.kaggle.com/api/v1/competitions/data/download/{COMPETITION}/{FILE_NAME}.zip',
+            DOWNLOAD_URL,
+            f'https://www.kaggle.com/api/v1/competitions/data/download-all/{COMPETITION}',
+        ]
+        last_error = None
+        for url in candidates:
+            try:
+                byte_count, sha256 = _download(authorization, temporary_path, url)
+                print(f'Downloaded from {url}')
+                break
+            except HTTPError as error:
+                last_error = error
+                print(f'  {url} -> HTTP {error.code}')
+        else:
+            raise last_error
+        # The Kaggle API serves competition files zipped, sometimes nested
+        # (download-all -> train.csv.zip -> train.csv): unwrap until the CSV.
+        for _ in range(3):
+            if not zipfile.is_zipfile(temporary_path):
+                break
+            with zipfile.ZipFile(temporary_path) as archive:
+                names = archive.namelist()
+                member = (next((n for n in names if n.endswith(FILE_NAME)), None)
+                          or next((n for n in names if n.endswith(FILE_NAME + '.zip')), None))
+                if member is None:
+                    raise ValueError(f'{FILE_NAME} not found in the downloaded archive: {names}')
+                unwrapped = temporary_path.with_name(temporary_path.name + '.unz')
+                with archive.open(member) as source, unwrapped.open('wb') as target:
+                    target.write(source.read())
+            temporary_path.unlink(missing_ok=True)
+            temporary_path = unwrapped
         inspected = inspect_csv(temporary_path)
         os.replace(temporary_path, final_path)
     finally:

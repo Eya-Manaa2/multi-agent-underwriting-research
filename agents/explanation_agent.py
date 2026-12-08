@@ -53,10 +53,38 @@ class ExplanationAgent:
                 ],
             }
 
+        # Model-faithful factors (exact TreeSHAP from the risk agent), when available.
+        risk_result = all_agent_results.get('risk', {}) or {}
+        factors = risk_result.get('risk_factors') or []
+        counterfactual = risk_result.get('counterfactual')
+        customer = result['explanations']['customer']
+        if customer.get('title') == 'Vérification du document requise':
+            factors, counterfactual = [], None  # no model reading on an unverified case
+        if factors and 'details' in customer:
+            customer['details'] = list(customer['details']) + [
+                'Principaux facteurs du modèle : ' + ' ; '.join(factors)
+            ]
+        if counterfactual and 'next_steps' in customer:
+            customer['next_steps'] = list(customer['next_steps']) + [
+                (
+                    f"À titre indicatif, un coefficient bonus-malus de "
+                    f"{counterfactual['to']:.0f} (au lieu de "
+                    f"{counterfactual['from']:.0f}) conduirait le modèle à "
+                    f"recommander « {counterfactual['new_decision']} »."
+                )
+            ]
+
         # Regulator-facing explanation (detailed, includes fairness)
         result['explanations']['regulator'] = self._generate_regulator_explanation(
             decision, risk_score, confidence, all_agent_results
         )
+        if risk_result.get('feature_contributions'):
+            result['explanations']['regulator']['model_attributions'] = {
+                'method': risk_result.get('explanation_method'),
+                'base_value_log_odds': risk_result.get('base_value_log_odds'),
+                'contributions_log_odds': risk_result['feature_contributions'],
+                'counterfactual': counterfactual,
+            }
 
         # Auditor-facing explanation (technical, includes audit trail)
         result['explanations']['auditor'] = self._generate_auditor_explanation(
@@ -107,6 +135,19 @@ class ExplanationAgent:
                 'next_steps': [
                     'Examiner les facteurs et les données du dossier.',
                     'Documenter la décision humaine et ses motifs.'
+                ]
+            }
+
+        elif decision == 'Request_More_Info':
+            return {
+                'title': 'Dossier incomplet — pièces complémentaires requises',
+                'summary': 'Une ou plusieurs pièces obligatoires manquent : aucune recommandation n’est émise sur un dossier incomplet.',
+                'details': [r for r in reasons if 'manquant' in r.lower()] or [
+                    'Pièce(s) obligatoire(s) manquante(s).'
+                ],
+                'next_steps': [
+                    'Demander les pièces manquantes au client.',
+                    'Relancer l’analyse une fois le dossier complet.'
                 ]
             }
 

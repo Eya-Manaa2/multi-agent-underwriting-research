@@ -64,3 +64,17 @@ experiments/**/*.pkl
 # Local pilot runtime (cases, audit, auth hashes)
 /data/runtime/
 *.db
+
+# Prudential (Kaggle): redistribution forbidden by the competition rules
+/data/raw/prudential/
+
+# Final experiment results are the evidence presented at the defence: keep them
+!experiments/final/results/
+!experiments/final/results/*.json
+
+# Model trained on Prudential (Kaggle) data: regenerate with LANCER_PRUDENTIAL.bat
+/models/prudential_decision_model.json
+
+# Local logs of experiment runs
+experiments/final/*_log.txt
+experiments/final/*log*.txt

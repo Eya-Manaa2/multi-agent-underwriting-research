@@ -1,0 +1,48 @@
+{
+  "generated_at_utc": "2026-12-07T09:25:01+00:00",
+  "python": "3.12.10",
+  "platform": "Windows-11-10.0.26300-SP0",
+  "arguments": {
+    "only": "benchmark,scenarios,fairness,uncertainty,explainability",
+    "sample_size": 2000,
+    "n_boot": 1000,
+    "per_scenario": 30,
+    "replicas": 5,
+    "with_llm": false,
+    "llm_sample": 200,
+    "collab_sample": 50,
+    "llm_rpm": 0
+  },
+  "experiment": "explainability",
+  "sample_size": 2000,
+  "method": "TreeSHAP exact (xgboost pred_contribs), log-odds",
+  "fidelity_max_abs_gap": 8.106231689453125e-06,
+  "global_mean_abs_shap": {
+    "bonus_malus": 0.22467277944087982,
+    "vehicle_age": 0.1872452348470688,
+    "driver_age": 0.16289091110229492,
+    "density": 0.1044931411743164,
+    "vehicle_power": 0.08580691367387772,
+    "vehicle_gas": 0.04401836544275284,
+    "area": 0.011346109211444855
+  },
+  "global_mean_signed_shap": {
+    "driver_age": -0.014351844787597656,
+    "bonus_malus": -0.06018570065498352,
+    "vehicle_age": -0.045309457927942276,
+    "vehicle_power": -0.010426473803818226,
+    "vehicle_gas": -0.00898422859609127,
+    "density": -0.01004497054964304,
+    "area": 0.0012669831048697233
+  },
+  "stability_density_5pct": {
+    "mean_spearman": 0.9191785714285715,
+    "top1_unchanged_rate": 0.8885
+  },
+  "counterfactual": {
+    "adverse_cases": 657,
+    "with_bonus_malus_counterfactual": 288,
+    "coverage": 0.4383561643835616,
+    "median_bonus_malus_decrease": 10.0
+  }
+}

@@ -1,0 +1,15 @@
+.git
+.venv
+venv
+__pycache__
+*.pyc
+.env
+.kaggle
+data/runtime
+data/raw/*.arff
+data/raw/prudential
+experiments/**/results
+skill_bench/results*
+.screenshots
+.vscode
+*.log

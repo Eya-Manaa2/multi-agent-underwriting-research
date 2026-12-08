@@ -1,0 +1,10 @@
+DOCUMENT FICTIF - DEMONSTRATION. Aucune personne ni contrat reel.
+RELEVE D'INFORMATION - ASSURANCE AUTOMOBILE
+Assureur precedent : Mutuelle Fictive du Sud
+Souscripteur : Mme Exemple Une
+Vehicule assure : immatriculation KL-321-MN
+Periode : du 01/01/2021 au 31/12/2025
+Coefficient de reduction-majoration (CRM) : 0,68
+Sinistres sur les 5 dernieres annees :
+Sinistre du 14/06/2025 - non responsable - 620 EUR
+Resiliation : aucune

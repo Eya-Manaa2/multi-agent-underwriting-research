@@ -81,10 +81,13 @@ def build_underwriting_report(state: dict[str, Any]) -> dict[str, Any]:
 
     # --- Narrative lines ---------------------------------------------------
     if claims.get('history_source_status') == 'ok':
+        sources_used = claims.get('sources_used') or []
         claims_line = (
             f"Antécédents sinistres : {claims_analysis.get('prior_claims_count')} "
-            "au fichier de référence"
+            + (f"({', '.join(sources_used)})" if sources_used else "au fichier de référence")
         )
+        if claims_analysis.get('responsible_claims_3y'):
+            claims_line += f" · {claims_analysis['responsible_claims_3y']} responsable(s) sur 3 ans"
         if claims.get('fraud_indicators'):
             claims_line += f" · {len(claims['fraud_indicators'])} signal(aux) de vigilance"
         claims_line += '.'
@@ -139,6 +142,18 @@ def build_underwriting_report(state: dict[str, Any]) -> dict[str, Any]:
                 f"({uncertainty.get('level')})"
             )
         summary_lines.append(model_line + '.')
+    discrepancies = [d for d in (document.get('discrepancies') or []) if d.get('material')]
+    if document.get('verified_application'):
+        summary_lines.append(
+            'Vérification des pièces : '
+            + (f"{len(discrepancies)} écart(s) matériel(s) avec la déclaration ; risque recalculé sur les pièces."
+               if discrepancies else 'déclaration conforme aux pièces.'))
+    premium = decision.get('premium') or {}
+    if premium.get('proposed_premium_eur') is not None:
+        summary_lines.append(
+            f"Prime indicative : {premium['proposed_premium_eur']:,.0f} € / an".replace(',', ' ')
+            + (f" (dont chargement sinistres {premium['claims_loading'] * 100:.0f} %)"
+               if premium.get('claims_loading') else '') + '.')
     summary_lines.extend([claims_line, environment_line, documents_line, governance_line])
 
     next_steps = []
@@ -273,6 +288,26 @@ def build_underwriting_report(state: dict[str, Any]) -> dict[str, Any]:
             ),
             'decision_mode': decision.get('mode'),
         },
+        'verification': {
+            'extracted_fields': {
+                name: item for name, item in (document.get('extracted_fields') or {}).items()
+                if name != 'claims'
+            },
+            'discrepancies': document.get('discrepancies') or [],
+            'alerts': list(document.get('document_alerts') or []) + list(external.get('alerts') or []),
+            'verified_application_used': bool(document.get('verified_application')),
+        },
+        'pricing': {
+            'model': risk.get('pricing') or {},
+            'premium': decision.get('premium'),
+        },
+        'claims_detail': {
+            'claims': claims.get('claims') or [],
+            'sources_used': claims.get('sources_used') or [],
+            'responsible_claims_3y': claims_analysis.get('responsible_claims_3y'),
+            'claims_loading': claims.get('claims_loading'),
+        },
+        'decision_reasons': decision.get('reasons') or [],
         'next_steps': next_steps,
         'explanation': explanation.get('explanations') or {},
         'provenance': {

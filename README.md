@@ -252,3 +252,27 @@ Les scripts d’expérience s’appuient sur freMTPL2, benchmark public **CC0** 
 - Brancher de vraies sources d’assureur derrière les agents documentaires/externe/sinistres (AGIRA / export CRM / système sinistres) : les jeux `data/reference/` sont réels mais dérivés d’un benchmark public, pas d’un SI assureur. Le connecteur AGIRA est en place avec un mode `live` ; il reste à obtenir la convention AGIRA, les identifiants et à confirmer l’endpoint/le format d’échange. Aucune donnée AGIRA réelle n’est utilisée aujourd’hui (fixture de démonstration uniquement).
 - Mettre en place une revue humaine réelle, une journalisation sécurisée et durable, une analyse de protection des données, une sécurité applicative et une validation réglementaire adaptées au contexte juridique.
 - Faire relire le rapport de recherche, les résultats et les exigences juridiques par le jury et les responsables compétents ; le prototype ne revendique aucune certification RGPD ou AI Act.
+
+
+## Évaluation finale (une commande)
+
+```powershell
+.\run_final.ps1                 # tests + benchmark B1–B4 + scénarios + équité + incertitude + explicabilité
+.\run_final.ps1 -WithLLM        # + B3, vote pondéré et débat via Ollama (ollama pull qwen2.5:7b)
+.\run_final.ps1 -Prudential     # + benchmark Prudential (jeton Kaggle dans ~/.kaggle/access_token)
+```
+
+Les résultats sont écrits dans `experiments/final/results/` (`RESULTS.md` pour la lecture humaine, un JSON par expérience, `cases.csv` pour les prédictions par dossier). La matrice exigences → fonctions est dans `docs/CONFORMITY_MATRIX.md`.
+
+
+## Démonstration : 3 dossiers fictifs complets
+
+Lancer l'application (`LANCER_APPLICATION.bat`, puis http://localhost:8501), se connecter, saisir les valeurs du tableau et déposer les 4 pièces du dossier (`examples/dossiers_demo/`). Le type de chaque pièce est détecté d'après son nom.
+
+| Dossier | Saisie (âge, bonus-malus, âge véh., CV, carburant, densité, zone) | Ce que font les agents |
+|---|---|---|
+| 1_dossier_conforme | 40, 68, 6, 5, Regular, 1500, C | pièces conformes → recommandation du modèle + prime |
+| 2_malus_sous_declare | 24, 50, 7, 8, Regular, 3000, D | relevé CRM 1,25 et carte grise 11 CV → écarts matériels, risque recalculé sur les pièces, 2 sinistres responsables → chargement 30 %, revue humaine |
+| 3_resiliation_fausse_declaration | 47, 90, 10, 6, Diesel, 400, B | résiliation pour fausse déclaration (relevé) + résiliation AGIRA → refus proposé, transmis à un humain |
+
+Chaîne des agents : Intake → **Documents** (extraction structurée + comparaison avec la déclaration) → Client, Risque (sur valeurs vérifiées, + prime fréquence × sévérité), Externe (zone + AGIRA), Sinistres (relevé + AGIRA + référence) → Incertitude → **Décision** (combine tout) → Équité → Conformité → Explication.

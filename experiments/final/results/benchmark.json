@@ -1,0 +1,521 @@
+{
+  "generated_at_utc": "2026-12-07T20:39:40+00:00",
+  "python": "3.12.10",
+  "platform": "Windows-11-10.0.26300-SP0",
+  "arguments": {
+    "only": "benchmark,collaboration",
+    "sample_size": 2000,
+    "n_boot": 1000,
+    "per_scenario": 30,
+    "replicas": 5,
+    "with_llm": true,
+    "llm_sample": 100,
+    "collab_sample": 30,
+    "llm_rpm": 0
+  },
+  "benchmark": "freMTPL2freq hold-out (stratified 80/20, seed 42)",
+  "target": "real observed outcome: at least one claim",
+  "seed": 42,
+  "n_boot": 1000,
+  "full_holdout": {
+    "B1": {
+      "n": 135603,
+      "claims": 6812,
+      "roc_auc": {
+        "value": 0.5088670997383029,
+        "ci_low": 0.5026340926138404,
+        "ci_high": 0.5157941728917727,
+        "n_boot": 200
+      },
+      "pr_auc": {
+        "value": 0.055294442682880515,
+        "ci_low": 0.05375470150860256,
+        "ci_high": 0.05720873891741283,
+        "n_boot": 200
+      },
+      "flag_rate": 0.055669859811361105,
+      "flag_precision": 0.07577162538084514,
+      "flag_recall": 0.08396946564885496,
+      "decision_counts": {
+        "Accept_Standard": 128054,
+        "Accept_with_Surcharge": 6859,
+        "Reject": 690
+      }
+    },
+    "B2": {
+      "n": 135603,
+      "claims": 6812,
+      "roc_auc": {
+        "value": 0.6459807555402786,
+        "ci_low": 0.6389353049938119,
+        "ci_high": 0.6538322907996031,
+        "n_boot": 200
+      },
+      "pr_auc": {
+        "value": 0.10935469485975807,
+        "ci_low": 0.104767419788532,
+        "ci_high": 0.11408210922051319,
+        "n_boot": 200
+      },
+      "flag_rate": 0.3292773758692654,
+      "flag_precision": 0.07966226960202459,
+      "flag_recall": 0.5221667645331768,
+      "decision_counts": {
+        "Accept_with_Surcharge": 40889,
+        "Accept_Standard": 90952,
+        "Reject": 3762
+      },
+      "brier": 0.04661080442433727,
+      "probability_ece": 0.0019369946925696688,
+      "calibration_bins": [
+        {
+          "count": 13561,
+          "mean_predicted": 0.019538735458201548,
+          "observed_rate": 0.02153233537349753
+        },
+        {
+          "count": 13560,
+          "mean_predicted": 0.027010541868596652,
+          "observed_rate": 0.030973451327433628
+        },
+        {
+          "count": 13560,
+          "mean_predicted": 0.03157087645196743,
+          "observed_rate": 0.031415929203539826
+        },
+        {
+          "count": 13560,
+          "mean_predicted": 0.03576910488780005,
+          "observed_rate": 0.035176991150442476
+        },
+        {
+          "count": 13560,
+          "mean_predicted": 0.03989352343252319,
+          "observed_rate": 0.04129793510324484
+        },
+        {
+          "count": 13561,
+          "mean_predicted": 0.044134709137145,
+          "observed_rate": 0.04505567436029791
+        },
+        {
+          "count": 13560,
+          "mean_predicted": 0.048943779329634694,
+          "observed_rate": 0.04963126843657817
+        },
+        {
+          "count": 13560,
+          "mean_predicted": 0.05541033216677936,
+          "observed_rate": 0.053392330383480825
+        },
+        {
+          "count": 13560,
+          "mean_predicted": 0.06818665079607636,
+          "observed_rate": 0.06607669616519174
+        },
+        {
+          "count": 13561,
+          "mean_predicted": 0.133318295900264,
+          "observed_rate": 0.1277929356242165
+        }
+      ]
+    },
+    "B1_vs_B2": {
+      "delong_roc_auc": {
+        "auc_a": 0.5088670997383029,
+        "auc_b": 0.6459807555402786,
+        "difference": -0.13711365580197565,
+        "z": -28.263912930460133,
+        "p_value": 9.601930832887106e-176
+      },
+      "paired_bootstrap_pr_auc": {
+        "difference": -0.05406025217687756,
+        "ci_low": -0.058411189791349384,
+        "ci_high": -0.049508814085004786,
+        "p_value": 0.0
+      },
+      "mcnemar_flag_correct": {
+        "a_only_correct": 37082,
+        "b_only_correct": 5950,
+        "p_value": 0.0
+      },
+      "decision_agreement": 0.6761354837282361
+    }
+  },
+  "sample": {
+    "B1_rules": {
+      "n": 2000,
+      "claims": 101,
+      "roc_auc": {
+        "value": 0.5155370987335701,
+        "ci_low": 0.45950226539241606,
+        "ci_high": 0.5656201935359412,
+        "n_boot": 1000
+      },
+      "pr_auc": {
+        "value": 0.05237070387489582,
+        "ci_low": 0.04732706908076849,
+        "ci_high": 0.06228195306673827,
+        "n_boot": 1000
+      },
+      "flag_rate": 0.06,
+      "flag_precision": 0.05,
+      "flag_recall": 0.0594059405940594,
+      "decision_counts": {
+        "Accept_Standard": 1880,
+        "Accept_with_Surcharge": 111,
+        "Reject": 9
+      }
+    },
+    "B2_ml": {
+      "n": 2000,
+      "claims": 101,
+      "roc_auc": {
+        "value": 0.5670936761922637,
+        "ci_low": 0.5067452124359356,
+        "ci_high": 0.6221579622417218,
+        "n_boot": 1000
+      },
+      "pr_auc": {
+        "value": 0.08275933040654604,
+        "ci_low": 0.06159484519922984,
+        "ci_high": 0.13542424856574056,
+        "n_boot": 1000
+      },
+      "flag_rate": 0.3195,
+      "flag_precision": 0.0594679186228482,
+      "flag_recall": 0.37623762376237624,
+      "decision_counts": {
+        "Reject": 61,
+        "Accept_with_Surcharge": 578,
+        "Accept_Standard": 1361
+      },
+      "brier": 0.047845017902269686,
+      "probability_ece": 0.018303035908844325,
+      "calibration_bins": [
+        {
+          "count": 200,
+          "mean_predicted": 0.01887727262917906,
+          "observed_rate": 0.04
+        },
+        {
+          "count": 200,
+          "mean_predicted": 0.026303869541734456,
+          "observed_rate": 0.055
+        },
+        {
+          "count": 200,
+          "mean_predicted": 0.03103714942932129,
+          "observed_rate": 0.03
+        },
+        {
+          "count": 200,
+          "mean_predicted": 0.035524611510336396,
+          "observed_rate": 0.03
+        },
+        {
+          "count": 200,
+          "mean_predicted": 0.039477884825319054,
+          "observed_rate": 0.05
+        },
+        {
+          "count": 200,
+          "mean_predicted": 0.04346193706616759,
+          "observed_rate": 0.05
+        },
+        {
+          "count": 200,
+          "mean_predicted": 0.048268313445150854,
+          "observed_rate": 0.075
+        },
+        {
+          "count": 200,
+          "mean_predicted": 0.0544294098764658,
+          "observed_rate": 0.03
+        },
+        {
+          "count": 200,
+          "mean_predicted": 0.06786154014989734,
+          "observed_rate": 0.055
+        },
+        {
+          "count": 200,
+          "mean_predicted": 0.1355669256299734,
+          "observed_rate": 0.09
+        }
+      ]
+    },
+    "B4_sequential": {
+      "n": 2000,
+      "claims": 101,
+      "roc_auc": {
+        "value": 0.5670936761922637,
+        "ci_low": 0.5067452124359356,
+        "ci_high": 0.6221579622417218,
+        "n_boot": 1000
+      },
+      "pr_auc": {
+        "value": 0.08275933040654604,
+        "ci_low": 0.06159484519922984,
+        "ci_high": 0.13542424856574056,
+        "n_boot": 1000
+      },
+      "flag_rate": 0.3195,
+      "flag_precision": 0.0594679186228482,
+      "flag_recall": 0.37623762376237624,
+      "decision_counts": {
+        "Reject": 61,
+        "Accept_with_Surcharge": 578,
+        "Accept_Standard": 1361
+      },
+      "latency_seconds_per_case": 0.030083025849977275,
+      "report_complete_rate": 1.0,
+      "fairness_review_rate": 0.164,
+      "uncertainty_escalation_rate": 0.0565
+    },
+    "B4_parallel": {
+      "n": 2000,
+      "claims": 101,
+      "roc_auc": {
+        "value": 0.5670936761922637,
+        "ci_low": 0.5067452124359356,
+        "ci_high": 0.6221579622417218,
+        "n_boot": 1000
+      },
+      "pr_auc": {
+        "value": 0.08275933040654604,
+        "ci_low": 0.06159484519922984,
+        "ci_high": 0.13542424856574056,
+        "n_boot": 1000
+      },
+      "flag_rate": 0.3195,
+      "flag_precision": 0.0594679186228482,
+      "flag_recall": 0.37623762376237624,
+      "decision_counts": {
+        "Reject": 61,
+        "Accept_with_Surcharge": 578,
+        "Accept_Standard": 1361
+      },
+      "latency_seconds_per_case": 0.03743808284998522,
+      "report_complete_rate": 1.0,
+      "fairness_review_rate": 0.164,
+      "uncertainty_escalation_rate": 0.0565
+    },
+    "B4_hitl": {
+      "n": 2000,
+      "claims": 101,
+      "roc_auc": {
+        "value": 0.5656650973154187,
+        "ci_low": 0.5054498459324606,
+        "ci_high": 0.6203551634784331,
+        "n_boot": 1000
+      },
+      "pr_auc": {
+        "value": 0.07002644864167473,
+        "ci_low": 0.05573101689488162,
+        "ci_high": 0.09447950886317297,
+        "n_boot": 1000
+      },
+      "flag_rate": 0.3195,
+      "flag_precision": 0.0594679186228482,
+      "flag_recall": 0.37623762376237624,
+      "decision_counts": {
+        "Escalate_to_Human": 113,
+        "Accept_with_Surcharge": 526,
+        "Accept_Standard": 1361
+      },
+      "latency_seconds_per_case": 0.029131378599995515,
+      "report_complete_rate": 1.0,
+      "fairness_review_rate": 0.1825,
+      "uncertainty_escalation_rate": 0.0565,
+      "governance": {
+        "escalation_rate": 0.0565,
+        "automated_reject_count_in_hitl": 0,
+        "rejects_routed_to_human": 1.0,
+        "claim_rate_among_escalated": 0.11504424778761062,
+        "claim_rate_among_not_escalated": 0.04663487016428193
+      }
+    },
+    "B3_llm": {
+      "n": 100,
+      "claims": 5,
+      "roc_auc": {
+        "value": 0.7189473684210527,
+        "ci_low": 0.5314736842105262,
+        "ci_high": 0.8852631578947369,
+        "n_boot": 1000
+      },
+      "pr_auc": {
+        "value": 0.10432415371261737,
+        "ci_low": 0.05714193429309708,
+        "ci_high": 0.3200701316077012,
+        "n_boot": 1000
+      },
+      "flag_rate": 0.06,
+      "flag_precision": 0.16666666666666666,
+      "flag_recall": 0.2,
+      "decision_counts": {
+        "Accept_Standard": 94,
+        "Reject": 4,
+        "Accept_with_Surcharge": 2
+      },
+      "brier": 0.04741615499999999,
+      "probability_ece": 0.028840000000000005,
+      "calibration_bins": [
+        {
+          "count": 13,
+          "mean_predicted": 0.019999999999999997,
+          "observed_rate": 0.0
+        },
+        {
+          "count": 47,
+          "mean_predicted": 0.040127659574468094,
+          "observed_rate": 0.02127659574468085
+        },
+        {
+          "count": 2,
+          "mean_predicted": 0.0465,
+          "observed_rate": 0.0
+        },
+        {
+          "count": 15,
+          "mean_predicted": 0.048000000000000015,
+          "observed_rate": 0.13333333333333333
+        },
+        {
+          "count": 23,
+          "mean_predicted": 0.07108695652173912,
+          "observed_rate": 0.08695652173913043
+        }
+      ],
+      "provider": "ollama",
+      "model": "qwen2.5:3b",
+      "runs": 1,
+      "llm_calls": 101,
+      "decision_stability": 1.0,
+      "latency_seconds_per_case": 2.654313499000273,
+      "invalid_outputs": 0,
+      "invalid_output_rate": 0.0,
+      "subsample_size": 100
+    }
+  },
+  "comparisons_vs_B2": {
+    "B1_rules": {
+      "delong_roc_auc": {
+        "auc_a": 0.51553709873357,
+        "auc_b": 0.5670936761922638,
+        "difference": -0.0515565774586938,
+        "z": -1.2774737069250952,
+        "p_value": 0.2014350573278746
+      },
+      "paired_bootstrap_pr_auc": {
+        "difference": -0.03038862653165022,
+        "ci_low": -0.0808897386716273,
+        "ci_high": -0.0061879013839927005,
+        "p_value": 0.008
+      },
+      "mcnemar_flag_correct": {
+        "a_only_correct": 531,
+        "b_only_correct": 76,
+        "p_value": 5.756611745080228e-85
+      },
+      "decision_agreement": 0.69
+    },
+    "B4_sequential": {
+      "delong_roc_auc": {
+        "auc_a": 0.5670936761922638,
+        "auc_b": 0.5670936761922638,
+        "difference": 0.0,
+        "z": 0.0,
+        "p_value": 1.0
+      },
+      "paired_bootstrap_pr_auc": {
+        "difference": 0.0,
+        "ci_low": 0.0,
+        "ci_high": 0.0,
+        "p_value": 1.0
+      },
+      "mcnemar_flag_correct": {
+        "a_only_correct": 0,
+        "b_only_correct": 0,
+        "p_value": 1.0
+      },
+      "decision_agreement": 1.0
+    },
+    "B4_parallel": {
+      "delong_roc_auc": {
+        "auc_a": 0.5670936761922638,
+        "auc_b": 0.5670936761922638,
+        "difference": 0.0,
+        "z": 0.0,
+        "p_value": 1.0
+      },
+      "paired_bootstrap_pr_auc": {
+        "difference": 0.0,
+        "ci_low": 0.0,
+        "ci_high": 0.0,
+        "p_value": 1.0
+      },
+      "mcnemar_flag_correct": {
+        "a_only_correct": 0,
+        "b_only_correct": 0,
+        "p_value": 1.0
+      },
+      "decision_agreement": 1.0
+    },
+    "B4_hitl": {
+      "delong_roc_auc": {
+        "auc_a": 0.5656650973154187,
+        "auc_b": 0.5670936761922638,
+        "difference": -0.0014285788768451102,
+        "z": -2.302427356119656,
+        "p_value": 0.021311083728056086
+      },
+      "paired_bootstrap_pr_auc": {
+        "difference": -0.012732881764871307,
+        "ci_low": -0.04729719701142229,
+        "ci_high": -0.0028056496459514827,
+        "p_value": 0.004
+      },
+      "mcnemar_flag_correct": {
+        "a_only_correct": 0,
+        "b_only_correct": 0,
+        "p_value": 1.0
+      },
+      "decision_agreement": 0.9435
+    },
+    "B3_llm (sous-échantillon)": {
+      "delong_roc_auc": {
+        "auc_a": 0.7189473684210527,
+        "auc_b": 0.33263157894736844,
+        "difference": 0.3863157894736842,
+        "z": 2.2314489504045922,
+        "p_value": 0.025651405461020727
+      },
+      "paired_bootstrap_pr_auc": {
+        "difference": 0.061474473556430896,
+        "ci_low": -0.002904142916165291,
+        "ci_high": 0.2769218168962495,
+        "p_value": 0.062
+      },
+      "mcnemar_flag_correct": {
+        "a_only_correct": 32,
+        "b_only_correct": 0,
+        "p_value": 4.656612873077393e-10
+      },
+      "decision_agreement": 0.64
+    }
+  },
+  "intake": {
+    "holdout_size": 135603,
+    "admissible": 135554,
+    "refused_by_intake": 49,
+    "note": "Rows outside the intake bounds are refused by the pipeline (fail-closed) and excluded from the shared sample for every system."
+  },
+  "sample_definition": {
+    "size": 2000,
+    "claims": 101,
+    "seed": 42,
+    "method": "stratified on the claim indicator, drawn from the hold-out"
+  }
+}

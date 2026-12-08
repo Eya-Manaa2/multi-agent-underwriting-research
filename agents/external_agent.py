@@ -45,6 +45,7 @@ class ExternalAgent:
             'risk_adjustments': [],
             'data_sources': [],
             'source': dataset.descriptor(),
+            'alerts': [],
         }
 
         if not dataset.available:
@@ -130,11 +131,21 @@ class ExternalAgent:
             result['external_factors'].append(
                 'Véhicule non assuré au fichier AGIRA — aucune période de validité'
             )
+            result.setdefault('alerts', []).append({
+                'code': 'agira_not_insured', 'severe': False,
+                'label': 'Véhicule actuellement non assuré au fichier AGIRA',
+            })
         if lookup.resiliation:
             result['external_factors'].append(
                 f"Résiliation enregistrée : {lookup.resiliation.get('reason')} "
                 f"({lookup.resiliation.get('date')})"
             )
+            reason = str(lookup.resiliation.get('reason') or '')
+            result.setdefault('alerts', []).append({
+                'code': f'agira_resiliation_{reason}',
+                'severe': reason in ('fraude', 'fausse_declaration'),
+                'label': f"Résiliation au fichier AGIRA : {reason} ({lookup.resiliation.get('date')})",
+            })
         if lookup.claims_history:
             result['external_factors'].append(
                 f"Antécédents AGIRA sur 5 ans : {lookup.prior_claims_count} sinistre(s)"
